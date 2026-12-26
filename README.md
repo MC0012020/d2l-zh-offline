@@ -1,6 +1,12 @@
 # 《动手学深度学习》中文离线备份
 
-## 阅读
+## 在线阅读
+
+**[点击进入在线教材](https://mc0012020.github.io/d2l-zh-offline/)** · [直接阅读引言](https://mc0012020.github.io/d2l-zh-offline/chapter_introduction/index.html)
+
+也可通过 [注意力机制](https://mc0012020.github.io/d2l-zh-offline/chapter_attention/index.html)、[Transformer](https://mc0012020.github.io/d2l-zh-offline/chapter_transformers/index.html) 和 [PyTorch 课件](https://mc0012020.github.io/d2l-zh-offline/slides/index.html) 进入对应页面。
+
+## 离线阅读
 
 1. GitHub 页面点击 **Code → Download ZIP**，完整解压（也可 `git clone`）。
 2. 使用 Edge 或 Chrome 打开根目录 `index.html`。
