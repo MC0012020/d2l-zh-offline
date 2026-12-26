@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head>
+<script src="../../libs/clipboard/clipboard.min.js"></script>
+<script src="../../libs/quarto-html/tabby.min.js"></script>
+<script src="../../libs/quarto-html/popper.min.js"></script>
+<script src="../../libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../libs/quarto-html/quarto-syntax-highlighting-da78e890a27eeff987ae7706034fb934.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <title>预训练 word2vec</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../libs/revealjs/dist/theme/quarto-55571d69e5af37c5c6419cf4aff3b232.css">
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../../../_offline/katex/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="../../../_offline/katex/dist/katex.min.css">
+  <link href="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <style>.reveal .cell .sourceCode.cell-code::before { content: "代码" !important; } .reveal .cell-output::before { content: "输出" !important; }</style>
+<style>body{font-family:"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;}</style></head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section>
+<section id="预训练-word2vec" class="title-slide slide level1 center">
+<h1>预训练 word2vec</h1>
+
+</section>
+<section id="word2vec-预训练" class="slide level2">
+<h2>word2vec 预训练</h2>
+<p>带负采样的跳元模型（Mikolov et al., 2013）。每个词拥有<em>两个</em>嵌入向量：</p>
+<ul>
+<li><span class="math inline">\mathbf{v}_w</span>——<em>作为中心词</em>时的嵌入向量。</li>
+<li><span class="math inline">\mathbf{u}_w</span>——<em>作为上下文词</em>时的嵌入向量。</li>
+</ul>
+<p>在每个小批量中，针对每对（中心词，正上下文词）及 <span class="math inline">K</span> 个采样负例计算：</p>
+<p><span class="math display">\mathcal{L} = -\log \sigma(\mathbf{u}_{c+}^\top \mathbf{v}_w) - \sum_{c-} \log \sigma(-\mathbf{u}_{c-}^\top \mathbf{v}_w).</span></p>
+<p>二元分类任务——区分真实的（中心词，上下文词）配对与采样负例。计算开销低、高度并行，在 CPU 上即可快速训练；收敛后即可取 <span class="math inline">\mathbf{v}_w</span>（或 <span class="math inline">\mathbf{u}_w</span>，或二者之和）作为词嵌入。</p>
+</section>
+<section id="环境准备" class="slide level2">
+<h2>环境准备</h2>
+<div id="word2vec-pretraining-pretraining-word2vec-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a>batch_size, max_window_size, num_noise_words <span class="op">=</span> <span class="dv">512</span>, <span class="dv">5</span>, <span class="dv">5</span></span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>data_iter, vocab <span class="op">=</span> d2l.load_data_ptb(batch_size, max_window_size,</span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>                                     num_noise_words)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="嵌入层" class="slide level2">
+<h2>嵌入层</h2>
+<p>两个 <code>nn.Embedding</code>——分别用于中心词和上下文词，词表相同、维度相同，但权重彼此独立：</p>
+<div id="word2vec-pretraining-embedding-layer-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a>embed <span class="op">=</span> nn.Embedding(num_embeddings<span class="op">=</span><span class="dv">20</span>, embedding_dim<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb2-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'Parameter embedding_weight (</span><span class="sc">{</span>embed<span class="sc">.</span>weight<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, '</span></span>
+<span id="cb2-3"><a href="" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'dtype=</span><span class="sc">{</span>embed<span class="sc">.</span>weight<span class="sc">.</span>dtype<span class="sc">}</span><span class="ss">)'</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>Parameter embedding_weight (torch.Size([20, 4]), dtype=torch.float32)</code></pre>
+</div>
+<!-- /d2l:output -->
+<div class="fragment">
+<div id="word2vec-pretraining-embedding-layer-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> d2l.tensor([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>]])</span>
+<span id="cb4-2"><a href="" aria-hidden="true" tabindex="-1"></a>embed(x)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([[[ 0.7737, -1.4625,  0.4046,  0.9423],
+         [ 1.2913, -0.3003, -2.6288,  0.6327],
+         [ 0.8458, -2.6503, -0.6972, -1.7333]],
+
+        [[ 0.2792, -1.0551,  0.1862,  0.9358],
+         [-0.6069, -0.6454,  1.9835,  1.3281],
+         [-1.6159, -0.3401,  1.9392, -1.4623]]], grad_fn=&lt;EmbeddingBackward0&gt;)</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="前向传播" class="slide level2">
+<h2>前向传播</h2>
+<p>查找中心词嵌入与上下文嵌入，通过批量矩阵乘法算出送入二元交叉熵损失的点积：</p>
+<div id="word2vec-pretraining-defining-the-forward-propagation-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> skip_gram(center, contexts_and_negatives, embed_v, embed_u):</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> embed_v(center)</span>
+<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a>    u <span class="op">=</span> embed_u(contexts_and_negatives)</span>
+<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> torch.bmm(v, u.permute(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb6-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pred</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word2vec-pretraining-defining-the-forward-propagation-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a>skip_gram(torch.ones((<span class="dv">2</span>, <span class="dv">1</span>), dtype<span class="op">=</span>torch.<span class="bu">long</span>),</span>
+<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a>          torch.ones((<span class="dv">2</span>, <span class="dv">4</span>), dtype<span class="op">=</span>torch.<span class="bu">long</span>), embed, embed).shape</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>torch.Size([2, 1, 4])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="带掩码的二元交叉熵" class="slide level2">
+<h2>带掩码的二元交叉熵</h2>
+<p>填充掩码将无效位置的损失置零，使变长上下文列表能够正常按批计算：</p>
+<div id="word2vec-pretraining-binary-cross-entropy-loss-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SigmoidBCELoss(nn.Module):</span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Binary cross-entropy loss with masking</span></span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, inputs, target, mask<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb9-7"><a href="" aria-hidden="true" tabindex="-1"></a>        out <span class="op">=</span> nn.functional.binary_cross_entropy_with_logits(</span>
+<span id="cb9-8"><a href="" aria-hidden="true" tabindex="-1"></a>            inputs, target, weight<span class="op">=</span>mask, reduction<span class="op">=</span><span class="st">"none"</span>)</span>
+<span id="cb9-9"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> out.mean(dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> SigmoidBCELoss()</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word2vec-pretraining-binary-cross-entropy-loss-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> d2l.tensor([[<span class="fl">1.1</span>, <span class="op">-</span><span class="fl">2.2</span>, <span class="fl">3.3</span>, <span class="op">-</span><span class="fl">4.4</span>]] <span class="op">*</span> <span class="dv">2</span>)</span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a>label <span class="op">=</span> d2l.tensor([[<span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>], [<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>]])</span>
+<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> d2l.tensor([[<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>]])</span>
+<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a>loss(pred, label, mask) <span class="op">*</span> mask.shape[<span class="dv">1</span>] <span class="op">/</span> mask.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([0.9352, 1.8462])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+<div class="fragment">
+<div id="word2vec-pretraining-binary-cross-entropy-loss-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sigmd(x):</span>
+<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>math.log(<span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> math.exp(<span class="op">-</span>x)))</span>
+<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>(sigmd(<span class="fl">1.1</span>) <span class="op">+</span> sigmd(<span class="fl">2.2</span>) <span class="op">+</span> sigmd(<span class="op">-</span><span class="fl">3.3</span>) <span class="op">+</span> sigmd(<span class="fl">4.4</span>)) <span class="op">/</span> <span class="dv">4</span><span class="sc">:.4f}</span><span class="ss">'</span>)</span>
+<span id="cb12-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>(sigmd(<span class="op">-</span><span class="fl">1.1</span>) <span class="op">+</span> sigmd(<span class="op">-</span><span class="fl">2.2</span>)) <span class="op">/</span> <span class="dv">2</span><span class="sc">:.4f}</span><span class="ss">'</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>0.9352
+1.8462</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="初始化" class="slide level2">
+<h2>初始化</h2>
+<p>初始化两张嵌入表。训练结束后近邻查询通常使用中心词表，但联合训练得到的上下文词表同样蕴含了相近的语义信息。</p>
+<div id="word2vec-pretraining-initializing-model-parameters" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a>embed_size <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb14-2"><a href="" aria-hidden="true" tabindex="-1"></a>net <span class="op">=</span> nn.Sequential(nn.Embedding(num_embeddings<span class="op">=</span><span class="bu">len</span>(vocab),</span>
+<span id="cb14-3"><a href="" aria-hidden="true" tabindex="-1"></a>                                 embedding_dim<span class="op">=</span>embed_size),</span>
+<span id="cb14-4"><a href="" aria-hidden="true" tabindex="-1"></a>                    nn.Embedding(num_embeddings<span class="op">=</span><span class="bu">len</span>(vocab),</span>
+<span id="cb14-5"><a href="" aria-hidden="true" tabindex="-1"></a>                                 embedding_dim<span class="op">=</span>embed_size))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="训练循环" class="slide level2">
+<h2>训练循环</h2>
+<p>采用标准 SGD；由于模型很小且数据加载占主导开销，在 CPU 上运行即可。图中汇报的是正负上下文配对上的二元分类损失：</p>
+<div id="word2vec-pretraining-defining-the-training-loop-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train(net, data_iter, lr, num_epochs, device<span class="op">=</span>d2l.try_gpu()):</span>
+<span id="cb15-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> init_weights(module):</span>
+<span id="cb15-3"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">type</span>(module) <span class="op">==</span> nn.Embedding:</span>
+<span id="cb15-4"><a href="" aria-hidden="true" tabindex="-1"></a>            nn.init.xavier_uniform_(module.weight)</span>
+<span id="cb15-5"><a href="" aria-hidden="true" tabindex="-1"></a>    net.<span class="bu">apply</span>(init_weights)</span>
+<span id="cb15-6"><a href="" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> net.to(device)</span>
+<span id="cb15-7"><a href="" aria-hidden="true" tabindex="-1"></a>    optimizer <span class="op">=</span> torch.optim.Adam(net.parameters(), lr<span class="op">=</span>lr)</span>
+<span id="cb15-8"><a href="" aria-hidden="true" tabindex="-1"></a>    animator <span class="op">=</span> d2l.Animator(xlabel<span class="op">=</span><span class="st">'epoch'</span>, ylabel<span class="op">=</span><span class="st">'loss'</span>,</span>
+<span id="cb15-9"><a href="" aria-hidden="true" tabindex="-1"></a>                            xlim<span class="op">=</span>[<span class="dv">1</span>, num_epochs])</span>
+<span id="cb15-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sum of normalized losses, no. of normalized losses</span></span>
+<span id="cb15-11"><a href="" aria-hidden="true" tabindex="-1"></a>    metric <span class="op">=</span> d2l.Accumulator(<span class="dv">2</span>)</span>
+<span id="cb15-12"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(num_epochs):</span>
+<span id="cb15-13"><a href="" aria-hidden="true" tabindex="-1"></a>        timer, num_batches <span class="op">=</span> d2l.Timer(), <span class="bu">len</span>(data_iter)</span>
+<span id="cb15-14"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i, batch <span class="kw">in</span> <span class="bu">enumerate</span>(data_iter):</span>
+<span id="cb15-15"><a href="" aria-hidden="true" tabindex="-1"></a>            optimizer.zero_grad()</span>
+<span id="cb15-16"><a href="" aria-hidden="true" tabindex="-1"></a>            center, context_negative, mask, label <span class="op">=</span> [</span>
+<span id="cb15-17"><a href="" aria-hidden="true" tabindex="-1"></a>                data.to(device) <span class="cf">for</span> data <span class="kw">in</span> batch]</span>
+<span id="cb15-18"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> skip_gram(center, context_negative, net[<span class="dv">0</span>], net[<span class="dv">1</span>])</span>
+<span id="cb15-20"><a href="" aria-hidden="true" tabindex="-1"></a>            l <span class="op">=</span> (loss(pred.reshape(label.shape).<span class="bu">float</span>(), label.<span class="bu">float</span>(), mask)</span>
+<span id="cb15-21"><a href="" aria-hidden="true" tabindex="-1"></a>                     <span class="op">/</span> mask.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">*</span> mask.shape[<span class="dv">1</span>])</span>
+<span id="cb15-22"><a href="" aria-hidden="true" tabindex="-1"></a>            l.<span class="bu">sum</span>().backward()</span>
+<span id="cb15-23"><a href="" aria-hidden="true" tabindex="-1"></a>            optimizer.step()</span>
+<span id="cb15-24"><a href="" aria-hidden="true" tabindex="-1"></a>            metric.add(l.<span class="bu">sum</span>(), l.numel())</span>
+<span id="cb15-25"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> (i <span class="op">+</span> <span class="dv">1</span>) <span class="op">%</span> (num_batches <span class="op">//</span> <span class="dv">5</span>) <span class="op">==</span> <span class="dv">0</span> <span class="kw">or</span> i <span class="op">==</span> num_batches <span class="op">-</span> <span class="dv">1</span>:</span>
+<span id="cb15-26"><a href="" aria-hidden="true" tabindex="-1"></a>                animator.add(epoch <span class="op">+</span> (i <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> num_batches,</span>
+<span id="cb15-27"><a href="" aria-hidden="true" tabindex="-1"></a>                             (metric[<span class="dv">0</span>] <span class="op">/</span> metric[<span class="dv">1</span>],))</span>
+<span id="cb15-28"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'loss </span><span class="sc">{</span>metric[<span class="dv">0</span>] <span class="op">/</span> metric[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">, '</span></span>
+<span id="cb15-29"><a href="" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f'</span><span class="sc">{</span>metric[<span class="dv">1</span>] <span class="op">/</span> timer<span class="sc">.</span>stop()<span class="sc">:.1f}</span><span class="ss"> tokens/sec on </span><span class="sc">{</span><span class="bu">str</span>(device)<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word2vec-pretraining-defining-the-training-loop-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>lr, num_epochs <span class="op">=</span> <span class="fl">0.002</span>, <span class="dv">5</span></span>
+<span id="cb16-2"><a href="" aria-hidden="true" tabindex="-1"></a>train(net, data_iter, lr, num_epochs)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_natural-language-processing-pretraining/word2vec-pretraining-word2vec-pretraining-defining-the-training-loop-2-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>loss 0.410, 459217.6 tokens/sec on cuda:0</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="使用训练好的词嵌入" class="slide level2">
+<h2>使用训练好的词嵌入</h2>
+<p>按余弦相似度检索近邻词。训练后的嵌入会将语义相关的词聚集在一起；检索欠佳往往源于低频词或语料特有的局域词义：</p>
+<div id="word2vec-pretraining-applying-word-embeddings" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_similar_tokens(query_token, k, embed):</span>
+<span id="cb18-2"><a href="" aria-hidden="true" tabindex="-1"></a>    W <span class="op">=</span> embed.weight.data</span>
+<span id="cb18-3"><a href="" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> W[vocab[query_token]]</span>
+<span id="cb18-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Compute the cosine similarity. Add 1e-9 for numerical stability</span></span>
+<span id="cb18-5"><a href="" aria-hidden="true" tabindex="-1"></a>    cos <span class="op">=</span> torch.mv(W, x) <span class="op">/</span> torch.sqrt(torch.<span class="bu">sum</span>(W <span class="op">*</span> W, dim<span class="op">=</span><span class="dv">1</span>) <span class="op">*</span></span>
+<span id="cb18-6"><a href="" aria-hidden="true" tabindex="-1"></a>                                      torch.<span class="bu">sum</span>(x <span class="op">*</span> x) <span class="op">+</span> <span class="fl">1e-9</span>)</span>
+<span id="cb18-7"><a href="" aria-hidden="true" tabindex="-1"></a>    topk <span class="op">=</span> torch.topk(cos, k<span class="op">=</span>k<span class="op">+</span><span class="dv">1</span>)[<span class="dv">1</span>].cpu().numpy().astype(<span class="st">'int32'</span>)</span>
+<span id="cb18-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> topk[<span class="dv">1</span>:]:  <span class="co"># Remove the input words</span></span>
+<span id="cb18-9"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f'cosine sim=</span><span class="sc">{</span><span class="bu">float</span>(cos[i])<span class="sc">:.3f}</span><span class="ss">: </span><span class="sc">{</span>vocab<span class="sc">.</span>to_tokens(i)<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb18-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="" aria-hidden="true" tabindex="-1"></a>get_similar_tokens(<span class="st">'chip'</span>, <span class="dv">3</span>, net[<span class="dv">0</span>])</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>cosine sim=0.680: memory
+cosine sim=0.664: drives
+cosine sim=0.650: chips</code></pre>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="小结" class="slide level2">
+<h2>小结</h2>
+<ul>
+<li>跳元模型 + 负采样 = 在（中心词，上下文词）配对上用二元交叉熵为每个词训练两组嵌入。</li>
+<li>开销低、易并行，无须对整个词表计算 softmax。</li>
+<li>输出具有语义结构的稠密词向量（<span class="math inline">\mathbf{v}_\text{king} - \mathbf{v}_\text{man} + \mathbf{v}_\text{woman} \approx \mathbf{v}_\text{queen}</span>）。</li>
+<li>虽已被 BERT 等上下文嵌入取代前沿地位，但作为小型分类器输入与经典教学范例仍具实用价值。</li>
+</ul>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 4.5e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!--
+      Top navigation bar injected into every slide deck via Quarto's
+      `include-after-body`. Mirrors the book's chrome:
+        - 280px white box on the left with the d2l logo
+        - blue navbar on the right with Book Chapter / Slides / Courses /
+          GitHub / Discuss links + a Fullscreen toggle button
+      Same visual treatment as `_book/index.html` and `_book/slides/index.html`.
+
+      Path math, with the deck deployed at
+      `<root>/slides/<fw>/<chapter>/<file>.html` (3 dirs deep under root):
+        ../../../index.html                → <root>/index.html        (book home)
+        ../../index.html                   → <root>/slides/index.html (slides landing)
+        ../../../static/logo-with-text.png → <root>/static/logo-with-text.png
+      The "Book Chapter" link is rewritten by JS to the corresponding book
+      chapter URL (e.g. /chapter_x/foo.html), and the logo + chapter labels
+      are kept in sync with the framework the deck belongs to.
+    -->
+    <nav class="d2l-deck-nav">
+      <div class="d2l-deck-brand">
+        <a class="d2l-deck-logo" href="../../../index.html" title="动手学深度学习 — 书籍首页">
+          <img src="../../../static/logo-with-text.png" alt="动手学深度学习">
+        </a>
+      </div>
+      <ul class="d2l-deck-nav-links">
+        <li><a href="../../../index.html">对应章节</a></li>
+        <li><a href="../../index.html">幻灯片</a></li>
+        <li><a href="https://courses.d2l.ai">课程</a></li>
+        <li><a href="https://github.com/smolix/d2l-neu" title="GitHub">GitHub</a></li>
+        <li><a href="https://discuss.d2l.ai">讨论</a></li>
+        <li>
+          <button type="button" id="d2l-nav-fullscreen" class="d2l-nav-fullscreen-btn" title="切换全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+            <svg class="icon-enter-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+            </svg>
+            <svg class="icon-exit-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+            </svg>
+            <span class="d2l-fs-label">全屏</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <!-- Presenter / speaker-view toggle and Fullscreen toggle, parked in the
+         bottom-left control cluster next to reveal's menu + chalkboard icons. -->
+    <button id="d2l-deck-presenter" class="d2l-presenter-btn" title="在新窗口打开演讲者视图（快捷键：S）" aria-label="演讲者视图">
+      <!-- Inline SVG (Quarto's revealjs doesn't load the bootstrap-icons font):
+           a presentation screen with a speaker figure. -->
+      <svg viewbox="0 0 16 16" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1.1" y="1.7" width="13.8" height="9.2" rx="1.2"></rect>
+        <path d="M5.6 13.4h4.8M8 10.9v2.5"></path>
+        <circle cx="8" cy="5" r="1.35" fill="currentColor" stroke="none"></circle>
+        <path d="M5.5 8.7a2.5 2.5 0 0 1 5 0z" fill="currentColor" stroke="none"></path>
+      </svg>
+    </button>
+    <button id="d2l-deck-fullscreen" class="d2l-fullscreen-btn" title="切换移动设备 / iPad / 投影仪全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+      <svg class="icon-enter-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+      </svg>
+      <svg class="icon-exit-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+      </svg>
+    </button>
+    <script>
+    // (1) Rewrite the "Book Chapter" link to the corresponding book HTML
+    //     (e.g. /slides/pytorch/chapter_x/foo.html → /chapter_x/foo.html).
+    //     The logo link stays pointing at book home.
+    // (2) Wire the "Presenter" button to the reveal-notes plugin's open() API.
+    // (3) Wire the "Fullscreen" buttons (#d2l-deck-fullscreen and #d2l-nav-fullscreen)
+    //     to toggle both native browser fullscreen (Desktop, iPad Safari, Android)
+    //     AND a CSS viewport-fullscreen class (`body.d2l-deck-fullscreen`) that hides
+    //     the top navbar and maximizes the slide canvas (also works on iPhone iOS
+    //     Safari and inside iframe embeds where native requestFullscreen is unavailable).
+    (function() {
+      function isNativeFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+                  document.mozFullScreenElement || document.msFullscreenElement);
+      }
+
+      function isFullscreenActive() {
+        return isNativeFullscreen() || document.body.classList.contains('d2l-deck-fullscreen');
+      }
+
+      function updateFullscreenUI(active) {
+        document.body.classList.toggle('d2l-deck-fullscreen', !!active);
+        var btns = [
+          document.getElementById('d2l-deck-fullscreen'),
+          document.getElementById('d2l-nav-fullscreen')
+        ];
+        for (var k = 0; k < btns.length; k++) {
+          if (btns[k]) {
+            btns[k].setAttribute('aria-pressed', active ? 'true' : 'false');
+            btns[k].setAttribute('title', active
+              ? '退出全屏显示 (Esc)'
+              : '切换全屏显示（快捷键：F）');
+          }
+        }
+        syncChrome();
+        if (window.Reveal && typeof Reveal.layout === 'function') {
+          setTimeout(function() { Reveal.layout(); }, 30);
+        }
+      }
+
+      function toggleFullscreen(ev) {
+        if (ev) ev.preventDefault();
+        var currentlyActive = isFullscreenActive();
+        if (!currentlyActive) {
+          updateFullscreenUI(true);
+          var root = document.documentElement;
+          var req = root.requestFullscreen || root.webkitRequestFullscreen ||
+                    root.mozRequestFullScreen || root.msRequestFullscreen;
+          if (typeof req === 'function') {
+            try {
+              var p = req.call(root);
+              if (p && typeof p.catch === 'function') {
+                p.catch(function() { /* CSS fullscreen fallback remains active */ });
+              }
+            } catch (e) { /* CSS fullscreen fallback remains active */ }
+          }
+        } else {
+          updateFullscreenUI(false);
+          if (isNativeFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen ||
+                       document.mozCancelFullScreen || document.msExitFullscreen;
+            if (typeof exit === 'function') {
+              try {
+                var p2 = exit.call(document);
+                if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      function init() {
+        var parts = window.location.pathname.split('/');
+        var i = parts.lastIndexOf('slides');
+        if (i >= 0 && i + 3 < parts.length) {
+          var prefix = parts.slice(0, i).join('/') + '/';
+          var framework = parts[i + 1];
+          var chapter = parts[i + 2];
+          var file = parts[i + 3];
+          var chapterUrl = prefix + chapter + '/' + file +
+                           '?framework=' + encodeURIComponent(framework);
+          var first = document.querySelector('.d2l-deck-nav-links a');
+          if (first) first.setAttribute('href', chapterUrl);
+        }
+        var presenter = document.getElementById('d2l-deck-presenter');
+        if (presenter) {
+          presenter.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              var notes = window.Reveal && Reveal.getPlugin &&
+                          Reveal.getPlugin('notes');
+              if (notes && typeof notes.open === 'function') {
+                notes.open();
+                return;
+              }
+            } catch (e) { /* fall through to keyboard fallback */ }
+            var ev2 = new KeyboardEvent('keydown',
+                { key: 'S', code: 'KeyS', keyCode: 83, which: 83,
+                  bubbles: true, cancelable: true });
+            document.dispatchEvent(ev2);
+          });
+        }
+
+        var fsBtn = document.getElementById('d2l-deck-fullscreen');
+        if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+        var navFsBtn = document.getElementById('d2l-nav-fullscreen');
+        if (navFsBtn) navFsBtn.addEventListener('click', toggleFullscreen);
+
+        // Keep UI synchronized when the user exits native fullscreen via Esc or F
+        var onNativeFsChange = function() {
+          updateFullscreenUI(isNativeFullscreen());
+        };
+        document.addEventListener('fullscreenchange', onNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+        // Also allow Esc to exit CSS-only fullscreen on mobile/iframe
+        document.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Escape' && document.body.classList.contains('d2l-deck-fullscreen') && !isNativeFullscreen()) {
+            updateFullscreenUI(false);
+          }
+        });
+
+        attachChrome();
+      }
+
+      // (4) Scale the fixed navbar by the SAME factor reveal scales the slides,
+      //     so the whole deck resizes as one unit (otherwise the px-sized navbar
+      //     stays huge while the content shrinks). Anchored top-left; width is
+      //     pre-divided by the scale so it still spans the viewport after scaling.
+      function syncChrome() {
+        if (!window.Reveal || typeof Reveal.getScale !== 'function') return;
+        var s = Reveal.getScale() || 1;
+        var nav = document.querySelector('.d2l-deck-nav');
+        if (nav) {
+          nav.style.transformOrigin = 'top left';
+          nav.style.right = 'auto';
+          nav.style.width = (100 / s) + 'vw';
+          nav.style.transform = 'scale(' + s + ')';
+        }
+      }
+      function attachChrome() {
+        if (window.Reveal && typeof Reveal.on === 'function') {
+          Reveal.on('ready', syncChrome);
+          Reveal.on('resize', syncChrome);
+          if (typeof Reveal.isReady === 'function' && Reveal.isReady()) syncChrome();
+        } else {
+          setTimeout(attachChrome, 60);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else { init(); }
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "已复制");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "已复制");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

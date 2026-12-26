@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head>
+<script src="../../libs/clipboard/clipboard.min.js"></script>
+<script src="../../libs/quarto-html/tabby.min.js"></script>
+<script src="../../libs/quarto-html/popper.min.js"></script>
+<script src="../../libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../libs/quarto-html/quarto-syntax-highlighting-da78e890a27eeff987ae7706034fb934.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <title>用于预训练词嵌入的数据集</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../libs/revealjs/dist/theme/quarto-55571d69e5af37c5c6419cf4aff3b232.css">
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../../../_offline/katex/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="../../../_offline/katex/dist/katex.min.css">
+  <link href="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <style>.reveal .cell .sourceCode.cell-code::before { content: "代码" !important; } .reveal .cell-output::before { content: "输出" !important; }</style>
+<style>body{font-family:"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;}</style></head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section>
+<section id="用于预训练词嵌入的数据集" class="title-slide slide level1 center">
+<h1>用于预训练词嵌入的数据集</h1>
+
+</section>
+<section id="word2vec-数据流水线" class="slide level2">
+<h2>word2vec 数据流水线</h2>
+<p>面向 word2vec 的数据流水线。三项经典技巧使跳元模型能够在大规模语料库上高效训练：</p>
+<ul>
+<li><strong>子采样</strong>——按随词频递增的概率丢弃高频词（如“the”“a”）。</li>
+<li><strong>中心词 / 上下文窗口</strong>——每个词元贡献若干（中心词，上下文词）配对。</li>
+<li><strong>负采样</strong>——为每个正例采样 <span class="math inline">K</span> 个随机负例训练二元分类器，使单步复杂度由 <span class="math inline">O(|V|) \to O(K)</span>。</li>
+</ul>
+<p>输出：由 <code>(center, context+, context-)</code> 组成的小批量数据，供下一组幻灯片的跳元模型使用。</p>
+</section>
+<section id="ptb-语料库" class="slide level2">
+<h2>PTB 语料库</h2>
+<p>标准小规模 NLP 基准语料库，按句子列表读取，每句是一个词元列表：</p>
+<div id="word-embedding-dataset-reading-the-dataset-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a>d2l.DATA_HUB[<span class="st">'ptb'</span>] <span class="op">=</span> (d2l.DATA_URL <span class="op">+</span> <span class="st">'ptb.zip'</span>,</span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>                       <span class="st">'319d85e578af0cdc590547f26231e4e31cdf1e42'</span>)</span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_ptb():</span>
+<span id="cb1-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Load the PTB dataset into a list of text lines."""</span></span>
+<span id="cb1-7"><a href="" aria-hidden="true" tabindex="-1"></a>    data_dir <span class="op">=</span> d2l.download_extract(<span class="st">'ptb'</span>)</span>
+<span id="cb1-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Read the training set</span></span>
+<span id="cb1-9"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(os.path.join(data_dir, <span class="st">'ptb.train.txt'</span>)) <span class="im">as</span> f:</span>
+<span id="cb1-10"><a href="" aria-hidden="true" tabindex="-1"></a>        raw_text <span class="op">=</span> f.read()</span>
+<span id="cb1-11"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [line.split() <span class="cf">for</span> line <span class="kw">in</span> raw_text.split(<span class="st">'</span><span class="ch">\n</span><span class="st">'</span>)]</span>
+<span id="cb1-12"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="" aria-hidden="true" tabindex="-1"></a>sentences <span class="op">=</span> read_ptb()</span>
+<span id="cb1-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">f'# sentences: </span><span class="sc">{</span><span class="bu">len</span>(sentences)<span class="sc">}</span><span class="ss">'</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>'# sentences: 42069'</code></pre>
+</div>
+<!-- /d2l:output -->
+<div class="fragment">
+<div id="word-embedding-dataset-reading-the-dataset-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a>vocab <span class="op">=</span> d2l.Vocab(sentences, min_freq<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">f'vocab size: </span><span class="sc">{</span><span class="bu">len</span>(vocab)<span class="sc">}</span><span class="ss">'</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>'vocab size: 6720'</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="高频词子采样" class="slide level2">
+<h2>高频词子采样</h2>
+<p>以概率 <span class="math inline">1 - \sqrt{t / f(w)}</span> 丢弃词 <span class="math inline">w</span>，其中 <span class="math inline">f(w)</span> 为其语料相对频率。常见虚词被大量丢弃，低频实词则几乎完整保留：</p>
+<div id="word-embedding-dataset-subsampling-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> subsample(sentences, vocab):</span>
+<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Subsample high-frequency words."""</span></span>
+<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Exclude unknown tokens ('&lt;unk&gt;')</span></span>
+<span id="cb5-4"><a href="" aria-hidden="true" tabindex="-1"></a>    sentences <span class="op">=</span> [[token <span class="cf">for</span> token <span class="kw">in</span> line <span class="cf">if</span> vocab[token] <span class="op">!=</span> vocab.unk]</span>
+<span id="cb5-5"><a href="" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">for</span> line <span class="kw">in</span> sentences]</span>
+<span id="cb5-6"><a href="" aria-hidden="true" tabindex="-1"></a>    counter <span class="op">=</span> collections.Counter([</span>
+<span id="cb5-7"><a href="" aria-hidden="true" tabindex="-1"></a>        token <span class="cf">for</span> line <span class="kw">in</span> sentences <span class="cf">for</span> token <span class="kw">in</span> line])</span>
+<span id="cb5-8"><a href="" aria-hidden="true" tabindex="-1"></a>    num_tokens <span class="op">=</span> <span class="bu">sum</span>(counter.values())</span>
+<span id="cb5-9"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Return True if `token` is kept during subsampling</span></span>
+<span id="cb5-11"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> keep(token):</span>
+<span id="cb5-12"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span>(random.uniform(<span class="dv">0</span>, <span class="dv">1</span>) <span class="op">&lt;</span></span>
+<span id="cb5-13"><a href="" aria-hidden="true" tabindex="-1"></a>               math.sqrt(<span class="fl">1e-4</span> <span class="op">/</span> counter[token] <span class="op">*</span> num_tokens))</span>
+<span id="cb5-14"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ([[token <span class="cf">for</span> token <span class="kw">in</span> line <span class="cf">if</span> keep(token)] <span class="cf">for</span> line <span class="kw">in</span> sentences],</span>
+<span id="cb5-16"><a href="" aria-hidden="true" tabindex="-1"></a>            counter)</span>
+<span id="cb5-17"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="" aria-hidden="true" tabindex="-1"></a>subsampled, counter <span class="op">=</span> subsample(sentences, vocab)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-subsampling-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a>d2l.show_list_len_pair_hist([<span class="st">'origin'</span>, <span class="st">'subsampled'</span>], <span class="st">'# tokens per sentence'</span>,</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a>                            <span class="st">'count'</span>, sentences, subsampled)<span class="op">;</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_natural-language-processing-pretraining/word-embedding-dataset-word-embedding-dataset-subsampling-2-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="子采样效果" class="slide level2">
+<h2>子采样效果</h2>
+<p>对比子采样前后的词频——高频词大幅缩减，低频词基本保留。其目标不只是缩小语料体积，而是避免常见虚词淹没实词的训练信号：</p>
+<div id="word-embedding-dataset-subsampling-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compare_counts(token):</span>
+<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="ss">f'# of "</span><span class="sc">{</span>token<span class="sc">}</span><span class="ss">": '</span></span>
+<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f'before=</span><span class="sc">{</span><span class="bu">sum</span>([l.count(token) <span class="cf">for</span> l <span class="kw">in</span> sentences])<span class="sc">}</span><span class="ss">, '</span></span>
+<span id="cb7-4"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f'after=</span><span class="sc">{</span><span class="bu">sum</span>([l.count(token) <span class="cf">for</span> l <span class="kw">in</span> subsampled])<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb7-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="" aria-hidden="true" tabindex="-1"></a>compare_counts(<span class="st">'the'</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>'# of "the": before=50770, after=1976'</code></pre>
+</div>
+<!-- /d2l:output -->
+<div class="fragment">
+<div id="word-embedding-dataset-subsampling-4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a>compare_counts(<span class="st">'join'</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>'# of "join": before=45, after=45'</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-subsampling-5" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a>corpus <span class="op">=</span> [vocab[line] <span class="cf">for</span> line <span class="kw">in</span> subsampled]</span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a>corpus[:<span class="dv">3</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>[[], [393, 2116, 19], [13, 5278, 3055, 1581]]</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="中心词与上下文窗口" class="slide level2">
+<h2>中心词与上下文窗口</h2>
+<p>对每个中心词元，随机抽取不超过 <code>max_window_size</code> 的窗口大小，并将周围词元取作上下文：</p>
+<div id="word-embedding-dataset-extracting-center-words-and-context-words-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_centers_and_contexts(corpus, max_window_size):</span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return center words and context words in skip-gram."""</span></span>
+<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a>    centers, contexts <span class="op">=</span> [], []</span>
+<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> line <span class="kw">in</span> corpus:</span>
+<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># To form a "center word--context word" pair, each sentence needs to</span></span>
+<span id="cb13-6"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># have at least 2 words</span></span>
+<span id="cb13-7"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(line) <span class="op">&lt;</span> <span class="dv">2</span>:</span>
+<span id="cb13-8"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb13-9"><a href="" aria-hidden="true" tabindex="-1"></a>        centers <span class="op">+=</span> line</span>
+<span id="cb13-10"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(line)):  <span class="co"># Context window centered at `i`</span></span>
+<span id="cb13-11"><a href="" aria-hidden="true" tabindex="-1"></a>            window_size <span class="op">=</span> random.randint(<span class="dv">1</span>, max_window_size)</span>
+<span id="cb13-12"><a href="" aria-hidden="true" tabindex="-1"></a>            indices <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="bu">max</span>(<span class="dv">0</span>, i <span class="op">-</span> window_size),</span>
+<span id="cb13-13"><a href="" aria-hidden="true" tabindex="-1"></a>                                 <span class="bu">min</span>(<span class="bu">len</span>(line), i <span class="op">+</span> <span class="dv">1</span> <span class="op">+</span> window_size)))</span>
+<span id="cb13-14"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Exclude the center word from the context words</span></span>
+<span id="cb13-15"><a href="" aria-hidden="true" tabindex="-1"></a>            indices.remove(i)</span>
+<span id="cb13-16"><a href="" aria-hidden="true" tabindex="-1"></a>            contexts.append([line[idx] <span class="cf">for</span> idx <span class="kw">in</span> indices])</span>
+<span id="cb13-17"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> centers, contexts</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-extracting-center-words-and-context-words-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a>tiny_dataset <span class="op">=</span> [<span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">7</span>)), <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">7</span>, <span class="dv">10</span>))]</span>
+<span id="cb14-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'dataset'</span>, tiny_dataset)</span>
+<span id="cb14-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> center, context <span class="kw">in</span> <span class="bu">zip</span>(<span class="op">*</span>get_centers_and_contexts(tiny_dataset, <span class="dv">2</span>)):</span>
+<span id="cb14-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">'center'</span>, center, <span class="st">'has contexts'</span>, context)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>dataset [[0, 1, 2, 3, 4, 5, 6], [7, 8, 9]]
+center 0 has contexts [1]
+center 1 has contexts [0, 2, 3]
+center 2 has contexts [1, 3]
+center 3 has contexts [1, 2, 4, 5]
+...
+center 6 has contexts [4, 5]
+center 7 has contexts [8, 9]
+center 8 has contexts [7, 9]
+center 9 has contexts [7, 8]</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-extracting-center-words-and-context-words-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>all_centers, all_contexts <span class="op">=</span> get_centers_and_contexts(corpus, <span class="dv">5</span>)</span>
+<span id="cb16-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ss">f'# center-context pairs: </span><span class="sc">{</span><span class="bu">sum</span>([<span class="bu">len</span>(contexts) <span class="cf">for</span> contexts <span class="kw">in</span> all_contexts])<span class="sc">}</span><span class="ss">'</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>'# center-context pairs: 1498520'</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="负采样" class="slide level2">
+<h2>负采样</h2>
+<p>为每个正例对按 <span class="math inline">P(w) \propto f(w)^{0.75}</span> 抽取 <span class="math inline">K</span> 个负上下文词——即经幂指数平滑后的经验词频分布（word2vec 原文选择）：</p>
+<div id="word-embedding-dataset-negative-sampling-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RandomGenerator:</span>
+<span id="cb18-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Randomly draw among {1, ..., n} according to n sampling weights."""</span></span>
+<span id="cb18-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, sampling_weights):</span>
+<span id="cb18-4"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Exclude </span></span>
+<span id="cb18-5"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.population <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(sampling_weights) <span class="op">+</span> <span class="dv">1</span>))</span>
+<span id="cb18-6"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.sampling_weights <span class="op">=</span> sampling_weights</span>
+<span id="cb18-7"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.candidates <span class="op">=</span> []</span>
+<span id="cb18-8"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.i <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb18-9"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> draw(<span class="va">self</span>):</span>
+<span id="cb18-11"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.i <span class="op">==</span> <span class="bu">len</span>(<span class="va">self</span>.candidates):</span>
+<span id="cb18-12"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Cache `k` random sampling results</span></span>
+<span id="cb18-13"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.candidates <span class="op">=</span> random.choices(</span>
+<span id="cb18-14"><a href="" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.population, <span class="va">self</span>.sampling_weights, k<span class="op">=</span><span class="dv">10000</span>)</span>
+<span id="cb18-15"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.i <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb18-16"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.i <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb18-17"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.candidates[<span class="va">self</span>.i <span class="op">-</span> <span class="dv">1</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-negative-sampling-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="" aria-hidden="true" tabindex="-1"></a>generator <span class="op">=</span> RandomGenerator([<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>])</span>
+<span id="cb19-2"><a href="" aria-hidden="true" tabindex="-1"></a>[generator.draw() <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>)]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>[2, 1, 3, 2, 1, 3, 3, 3, 2, 3]</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-negative-sampling-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_negatives(all_contexts, vocab, counter, K):</span>
+<span id="cb21-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return noise words in negative sampling."""</span></span>
+<span id="cb21-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sampling weights for words with indices 1, 2, ... (index 0 is the</span></span>
+<span id="cb21-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># excluded unknown token) in the vocabulary</span></span>
+<span id="cb21-5"><a href="" aria-hidden="true" tabindex="-1"></a>    sampling_weights <span class="op">=</span> [counter[vocab.to_tokens(i)]<span class="op">**</span><span class="fl">0.75</span></span>
+<span id="cb21-6"><a href="" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(vocab))]</span>
+<span id="cb21-7"><a href="" aria-hidden="true" tabindex="-1"></a>    all_negatives, generator <span class="op">=</span> [], RandomGenerator(sampling_weights)</span>
+<span id="cb21-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> contexts <span class="kw">in</span> all_contexts:</span>
+<span id="cb21-9"><a href="" aria-hidden="true" tabindex="-1"></a>        negatives <span class="op">=</span> []</span>
+<span id="cb21-10"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="bu">len</span>(negatives) <span class="op">&lt;</span> <span class="bu">len</span>(contexts) <span class="op">*</span> K:</span>
+<span id="cb21-11"><a href="" aria-hidden="true" tabindex="-1"></a>            neg <span class="op">=</span> generator.draw()</span>
+<span id="cb21-12"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Noise words cannot be context words</span></span>
+<span id="cb21-13"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> neg <span class="kw">not</span> <span class="kw">in</span> contexts:</span>
+<span id="cb21-14"><a href="" aria-hidden="true" tabindex="-1"></a>                negatives.append(neg)</span>
+<span id="cb21-15"><a href="" aria-hidden="true" tabindex="-1"></a>        all_negatives.append(negatives)</span>
+<span id="cb21-16"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> all_negatives</span>
+<span id="cb21-17"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-18"><a href="" aria-hidden="true" tabindex="-1"></a>all_negatives <span class="op">=</span> get_negatives(all_contexts, vocab, counter, <span class="dv">5</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
+<section id="填充组装小批量" class="slide level2">
+<h2>填充组装小批量</h2>
+<p>不同中心词拥有的上下文词 + 噪声词总数不同：统一填充至批次最大长度，并保存掩码使损失只计入有效位置：</p>
+<div id="word-embedding-dataset-loading-training-examples-in-minibatches-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> batchify(data):</span>
+<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return a minibatch of examples for skip-gram with negative sampling."""</span></span>
+<span id="cb22-3"><a href="" aria-hidden="true" tabindex="-1"></a>    max_len <span class="op">=</span> <span class="bu">max</span>(<span class="bu">len</span>(c) <span class="op">+</span> <span class="bu">len</span>(n) <span class="cf">for</span> _, c, n <span class="kw">in</span> data)</span>
+<span id="cb22-4"><a href="" aria-hidden="true" tabindex="-1"></a>    centers, contexts_negatives, masks, labels <span class="op">=</span> [], [], [], []</span>
+<span id="cb22-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> center, context, negative <span class="kw">in</span> data:</span>
+<span id="cb22-6"><a href="" aria-hidden="true" tabindex="-1"></a>        cur_len <span class="op">=</span> <span class="bu">len</span>(context) <span class="op">+</span> <span class="bu">len</span>(negative)</span>
+<span id="cb22-7"><a href="" aria-hidden="true" tabindex="-1"></a>        centers <span class="op">+=</span> [center]</span>
+<span id="cb22-8"><a href="" aria-hidden="true" tabindex="-1"></a>        contexts_negatives <span class="op">+=</span> [context <span class="op">+</span> negative <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> (max_len <span class="op">-</span> cur_len)]</span>
+<span id="cb22-9"><a href="" aria-hidden="true" tabindex="-1"></a>        masks <span class="op">+=</span> [[<span class="dv">1</span>] <span class="op">*</span> cur_len <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> (max_len <span class="op">-</span> cur_len)]</span>
+<span id="cb22-10"><a href="" aria-hidden="true" tabindex="-1"></a>        labels <span class="op">+=</span> [[<span class="dv">1</span>] <span class="op">*</span> <span class="bu">len</span>(context) <span class="op">+</span> [<span class="dv">0</span>] <span class="op">*</span> (max_len <span class="op">-</span> <span class="bu">len</span>(context))]</span>
+<span id="cb22-11"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (d2l.reshape(d2l.tensor(centers), (<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)), d2l.tensor(</span>
+<span id="cb22-12"><a href="" aria-hidden="true" tabindex="-1"></a>        contexts_negatives), d2l.tensor(masks), d2l.tensor(labels))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-loading-training-examples-in-minibatches-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="" aria-hidden="true" tabindex="-1"></a>x_1 <span class="op">=</span> (<span class="dv">1</span>, [<span class="dv">2</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>])</span>
+<span id="cb23-2"><a href="" aria-hidden="true" tabindex="-1"></a>x_2 <span class="op">=</span> (<span class="dv">1</span>, [<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">3</span>])</span>
+<span id="cb23-3"><a href="" aria-hidden="true" tabindex="-1"></a>batch <span class="op">=</span> batchify((x_1, x_2))</span>
+<span id="cb23-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> [<span class="st">'centers'</span>, <span class="st">'contexts_negatives'</span>, <span class="st">'masks'</span>, <span class="st">'labels'</span>]</span>
+<span id="cb23-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, data <span class="kw">in</span> <span class="bu">zip</span>(names, batch):</span>
+<span id="cb23-7"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, <span class="st">'='</span>, data)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>centers = tensor([[1],
+        [1]])
+contexts_negatives = tensor([[2, 2, 3, 3, 3, 3],
+        [2, 2, 2, 3, 3, 0]])
+masks = tensor([[1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 0]])
+labels = tensor([[1, 1, 0, 0, 0, 0],
+        [1, 1, 1, 0, 0, 0]])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="可复用的数据加载器" class="slide level2">
+<h2>可复用的数据加载器</h2>
+<p>最终封装函数返回跳元模型损失所需的全部张量：中心词、上下文词+噪声词、掩码与标签。</p>
+<div id="word-embedding-dataset-putting-it-all-together-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _pad_ptb(all_centers, all_contexts, all_negatives):</span>
+<span id="cb25-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Pre-pad all skip-gram examples to the global max length.</span></span>
+<span id="cb25-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns four NumPy arrays: centers (N,), contexts_negatives (N, L),</span></span>
+<span id="cb25-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co">    masks (N, L), labels (N, L), where L = max(len(c) + len(n))."""</span></span>
+<span id="cb25-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> numpy <span class="im">as</span> _np</span>
+<span id="cb25-7"><a href="" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(all_centers)</span>
+<span id="cb25-8"><a href="" aria-hidden="true" tabindex="-1"></a>    max_len <span class="op">=</span> <span class="bu">max</span>(<span class="bu">len</span>(c) <span class="op">+</span> <span class="bu">len</span>(neg)</span>
+<span id="cb25-9"><a href="" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">for</span> c, neg <span class="kw">in</span> <span class="bu">zip</span>(all_contexts, all_negatives))</span>
+<span id="cb25-10"><a href="" aria-hidden="true" tabindex="-1"></a>    centers <span class="op">=</span> _np.asarray(all_centers, dtype<span class="op">=</span>_np.int64)</span>
+<span id="cb25-11"><a href="" aria-hidden="true" tabindex="-1"></a>    contexts_negatives <span class="op">=</span> _np.zeros((n, max_len), dtype<span class="op">=</span>_np.int64)</span>
+<span id="cb25-12"><a href="" aria-hidden="true" tabindex="-1"></a>    masks <span class="op">=</span> _np.zeros((n, max_len), dtype<span class="op">=</span>_np.float32)</span>
+<span id="cb25-13"><a href="" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> _np.zeros((n, max_len), dtype<span class="op">=</span>_np.float32)</span>
+<span id="cb25-14"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, (c, neg) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(all_contexts, all_negatives)):</span>
+<span id="cb25-15"><a href="" aria-hidden="true" tabindex="-1"></a>        cur_len <span class="op">=</span> <span class="bu">len</span>(c) <span class="op">+</span> <span class="bu">len</span>(neg)</span>
+<span id="cb25-16"><a href="" aria-hidden="true" tabindex="-1"></a>        contexts_negatives[i, :cur_len] <span class="op">=</span> c <span class="op">+</span> neg</span>
+<span id="cb25-17"><a href="" aria-hidden="true" tabindex="-1"></a>        masks[i, :cur_len] <span class="op">=</span> <span class="fl">1.</span></span>
+<span id="cb25-18"><a href="" aria-hidden="true" tabindex="-1"></a>        labels[i, :<span class="bu">len</span>(c)] <span class="op">=</span> <span class="fl">1.</span></span>
+<span id="cb25-19"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> centers, contexts_negatives, masks, labels</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-putting-it-all-together-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_data_ptb(batch_size, max_window_size, num_noise_words):</span>
+<span id="cb26-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Download the PTB dataset and then load it into memory."""</span></span>
+<span id="cb26-3"><a href="" aria-hidden="true" tabindex="-1"></a>    num_workers <span class="op">=</span> d2l.get_dataloader_workers()</span>
+<span id="cb26-4"><a href="" aria-hidden="true" tabindex="-1"></a>    sentences <span class="op">=</span> read_ptb()</span>
+<span id="cb26-5"><a href="" aria-hidden="true" tabindex="-1"></a>    vocab <span class="op">=</span> d2l.Vocab(sentences, min_freq<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb26-6"><a href="" aria-hidden="true" tabindex="-1"></a>    subsampled, counter <span class="op">=</span> subsample(sentences, vocab)</span>
+<span id="cb26-7"><a href="" aria-hidden="true" tabindex="-1"></a>    corpus <span class="op">=</span> [vocab[line] <span class="cf">for</span> line <span class="kw">in</span> subsampled]</span>
+<span id="cb26-8"><a href="" aria-hidden="true" tabindex="-1"></a>    all_centers, all_contexts <span class="op">=</span> get_centers_and_contexts(</span>
+<span id="cb26-9"><a href="" aria-hidden="true" tabindex="-1"></a>        corpus, max_window_size)</span>
+<span id="cb26-10"><a href="" aria-hidden="true" tabindex="-1"></a>    all_negatives <span class="op">=</span> get_negatives(</span>
+<span id="cb26-11"><a href="" aria-hidden="true" tabindex="-1"></a>        all_contexts, vocab, counter, num_noise_words)</span>
+<span id="cb26-12"><a href="" aria-hidden="true" tabindex="-1"></a>    centers, cn, masks, labels <span class="op">=</span> _pad_ptb(</span>
+<span id="cb26-13"><a href="" aria-hidden="true" tabindex="-1"></a>        all_centers, all_contexts, all_negatives)</span>
+<span id="cb26-14"><a href="" aria-hidden="true" tabindex="-1"></a>    dataset <span class="op">=</span> torch.utils.data.TensorDataset(</span>
+<span id="cb26-15"><a href="" aria-hidden="true" tabindex="-1"></a>        torch.from_numpy(centers).unsqueeze(<span class="dv">1</span>),</span>
+<span id="cb26-16"><a href="" aria-hidden="true" tabindex="-1"></a>        torch.from_numpy(cn), torch.from_numpy(masks),</span>
+<span id="cb26-17"><a href="" aria-hidden="true" tabindex="-1"></a>        torch.from_numpy(labels))</span>
+<span id="cb26-18"><a href="" aria-hidden="true" tabindex="-1"></a>    data_iter <span class="op">=</span> torch.utils.data.DataLoader(</span>
+<span id="cb26-19"><a href="" aria-hidden="true" tabindex="-1"></a>        dataset, batch_size, shuffle<span class="op">=</span><span class="va">True</span>, num_workers<span class="op">=</span>num_workers)</span>
+<span id="cb26-20"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data_iter, vocab</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="fragment">
+<div id="word-embedding-dataset-putting-it-all-together-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="" aria-hidden="true" tabindex="-1"></a>data_iter, vocab <span class="op">=</span> load_data_ptb(<span class="dv">512</span>, <span class="dv">5</span>, <span class="dv">5</span>)</span>
+<span id="cb27-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> batch <span class="kw">in</span> data_iter:</span>
+<span id="cb27-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, data <span class="kw">in</span> <span class="bu">zip</span>(names, batch):</span>
+<span id="cb27-4"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(name, <span class="st">'shape:'</span>, data.shape)</span>
+<span id="cb27-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>centers shape: torch.Size([512, 1])
+contexts_negatives shape: torch.Size([512, 60])
+masks shape: torch.Size([512, 60])
+labels shape: torch.Size([512, 60])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="小结" class="slide level2">
+<h2>小结</h2>
+<ul>
+<li>对高频词做子采样，抽取动态大小的上下文窗口，并为每对样本采样 <span class="math inline">K</span> 个负例。</li>
+<li>配合二值掩码填充至最大长度——与其他变长序列批处理采用同一技巧。</li>
+<li>该加载器直接供给下一组幻灯片中的跳元模型；fastText 与 GloVe 式预训练至今仍沿用这一模式。</li>
+</ul>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 4.5e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!--
+      Top navigation bar injected into every slide deck via Quarto's
+      `include-after-body`. Mirrors the book's chrome:
+        - 280px white box on the left with the d2l logo
+        - blue navbar on the right with Book Chapter / Slides / Courses /
+          GitHub / Discuss links + a Fullscreen toggle button
+      Same visual treatment as `_book/index.html` and `_book/slides/index.html`.
+
+      Path math, with the deck deployed at
+      `<root>/slides/<fw>/<chapter>/<file>.html` (3 dirs deep under root):
+        ../../../index.html                → <root>/index.html        (book home)
+        ../../index.html                   → <root>/slides/index.html (slides landing)
+        ../../../static/logo-with-text.png → <root>/static/logo-with-text.png
+      The "Book Chapter" link is rewritten by JS to the corresponding book
+      chapter URL (e.g. /chapter_x/foo.html), and the logo + chapter labels
+      are kept in sync with the framework the deck belongs to.
+    -->
+    <nav class="d2l-deck-nav">
+      <div class="d2l-deck-brand">
+        <a class="d2l-deck-logo" href="../../../index.html" title="动手学深度学习 — 书籍首页">
+          <img src="../../../static/logo-with-text.png" alt="动手学深度学习">
+        </a>
+      </div>
+      <ul class="d2l-deck-nav-links">
+        <li><a href="../../../index.html">对应章节</a></li>
+        <li><a href="../../index.html">幻灯片</a></li>
+        <li><a href="https://courses.d2l.ai">课程</a></li>
+        <li><a href="https://github.com/smolix/d2l-neu" title="GitHub">GitHub</a></li>
+        <li><a href="https://discuss.d2l.ai">讨论</a></li>
+        <li>
+          <button type="button" id="d2l-nav-fullscreen" class="d2l-nav-fullscreen-btn" title="切换全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+            <svg class="icon-enter-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+            </svg>
+            <svg class="icon-exit-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+            </svg>
+            <span class="d2l-fs-label">全屏</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <!-- Presenter / speaker-view toggle and Fullscreen toggle, parked in the
+         bottom-left control cluster next to reveal's menu + chalkboard icons. -->
+    <button id="d2l-deck-presenter" class="d2l-presenter-btn" title="在新窗口打开演讲者视图（快捷键：S）" aria-label="演讲者视图">
+      <!-- Inline SVG (Quarto's revealjs doesn't load the bootstrap-icons font):
+           a presentation screen with a speaker figure. -->
+      <svg viewbox="0 0 16 16" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1.1" y="1.7" width="13.8" height="9.2" rx="1.2"></rect>
+        <path d="M5.6 13.4h4.8M8 10.9v2.5"></path>
+        <circle cx="8" cy="5" r="1.35" fill="currentColor" stroke="none"></circle>
+        <path d="M5.5 8.7a2.5 2.5 0 0 1 5 0z" fill="currentColor" stroke="none"></path>
+      </svg>
+    </button>
+    <button id="d2l-deck-fullscreen" class="d2l-fullscreen-btn" title="切换移动设备 / iPad / 投影仪全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+      <svg class="icon-enter-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+      </svg>
+      <svg class="icon-exit-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+      </svg>
+    </button>
+    <script>
+    // (1) Rewrite the "Book Chapter" link to the corresponding book HTML
+    //     (e.g. /slides/pytorch/chapter_x/foo.html → /chapter_x/foo.html).
+    //     The logo link stays pointing at book home.
+    // (2) Wire the "Presenter" button to the reveal-notes plugin's open() API.
+    // (3) Wire the "Fullscreen" buttons (#d2l-deck-fullscreen and #d2l-nav-fullscreen)
+    //     to toggle both native browser fullscreen (Desktop, iPad Safari, Android)
+    //     AND a CSS viewport-fullscreen class (`body.d2l-deck-fullscreen`) that hides
+    //     the top navbar and maximizes the slide canvas (also works on iPhone iOS
+    //     Safari and inside iframe embeds where native requestFullscreen is unavailable).
+    (function() {
+      function isNativeFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+                  document.mozFullScreenElement || document.msFullscreenElement);
+      }
+
+      function isFullscreenActive() {
+        return isNativeFullscreen() || document.body.classList.contains('d2l-deck-fullscreen');
+      }
+
+      function updateFullscreenUI(active) {
+        document.body.classList.toggle('d2l-deck-fullscreen', !!active);
+        var btns = [
+          document.getElementById('d2l-deck-fullscreen'),
+          document.getElementById('d2l-nav-fullscreen')
+        ];
+        for (var k = 0; k < btns.length; k++) {
+          if (btns[k]) {
+            btns[k].setAttribute('aria-pressed', active ? 'true' : 'false');
+            btns[k].setAttribute('title', active
+              ? '退出全屏显示 (Esc)'
+              : '切换全屏显示（快捷键：F）');
+          }
+        }
+        syncChrome();
+        if (window.Reveal && typeof Reveal.layout === 'function') {
+          setTimeout(function() { Reveal.layout(); }, 30);
+        }
+      }
+
+      function toggleFullscreen(ev) {
+        if (ev) ev.preventDefault();
+        var currentlyActive = isFullscreenActive();
+        if (!currentlyActive) {
+          updateFullscreenUI(true);
+          var root = document.documentElement;
+          var req = root.requestFullscreen || root.webkitRequestFullscreen ||
+                    root.mozRequestFullScreen || root.msRequestFullscreen;
+          if (typeof req === 'function') {
+            try {
+              var p = req.call(root);
+              if (p && typeof p.catch === 'function') {
+                p.catch(function() { /* CSS fullscreen fallback remains active */ });
+              }
+            } catch (e) { /* CSS fullscreen fallback remains active */ }
+          }
+        } else {
+          updateFullscreenUI(false);
+          if (isNativeFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen ||
+                       document.mozCancelFullScreen || document.msExitFullscreen;
+            if (typeof exit === 'function') {
+              try {
+                var p2 = exit.call(document);
+                if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      function init() {
+        var parts = window.location.pathname.split('/');
+        var i = parts.lastIndexOf('slides');
+        if (i >= 0 && i + 3 < parts.length) {
+          var prefix = parts.slice(0, i).join('/') + '/';
+          var framework = parts[i + 1];
+          var chapter = parts[i + 2];
+          var file = parts[i + 3];
+          var chapterUrl = prefix + chapter + '/' + file +
+                           '?framework=' + encodeURIComponent(framework);
+          var first = document.querySelector('.d2l-deck-nav-links a');
+          if (first) first.setAttribute('href', chapterUrl);
+        }
+        var presenter = document.getElementById('d2l-deck-presenter');
+        if (presenter) {
+          presenter.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              var notes = window.Reveal && Reveal.getPlugin &&
+                          Reveal.getPlugin('notes');
+              if (notes && typeof notes.open === 'function') {
+                notes.open();
+                return;
+              }
+            } catch (e) { /* fall through to keyboard fallback */ }
+            var ev2 = new KeyboardEvent('keydown',
+                { key: 'S', code: 'KeyS', keyCode: 83, which: 83,
+                  bubbles: true, cancelable: true });
+            document.dispatchEvent(ev2);
+          });
+        }
+
+        var fsBtn = document.getElementById('d2l-deck-fullscreen');
+        if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+        var navFsBtn = document.getElementById('d2l-nav-fullscreen');
+        if (navFsBtn) navFsBtn.addEventListener('click', toggleFullscreen);
+
+        // Keep UI synchronized when the user exits native fullscreen via Esc or F
+        var onNativeFsChange = function() {
+          updateFullscreenUI(isNativeFullscreen());
+        };
+        document.addEventListener('fullscreenchange', onNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+        // Also allow Esc to exit CSS-only fullscreen on mobile/iframe
+        document.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Escape' && document.body.classList.contains('d2l-deck-fullscreen') && !isNativeFullscreen()) {
+            updateFullscreenUI(false);
+          }
+        });
+
+        attachChrome();
+      }
+
+      // (4) Scale the fixed navbar by the SAME factor reveal scales the slides,
+      //     so the whole deck resizes as one unit (otherwise the px-sized navbar
+      //     stays huge while the content shrinks). Anchored top-left; width is
+      //     pre-divided by the scale so it still spans the viewport after scaling.
+      function syncChrome() {
+        if (!window.Reveal || typeof Reveal.getScale !== 'function') return;
+        var s = Reveal.getScale() || 1;
+        var nav = document.querySelector('.d2l-deck-nav');
+        if (nav) {
+          nav.style.transformOrigin = 'top left';
+          nav.style.right = 'auto';
+          nav.style.width = (100 / s) + 'vw';
+          nav.style.transform = 'scale(' + s + ')';
+        }
+      }
+      function attachChrome() {
+        if (window.Reveal && typeof Reveal.on === 'function') {
+          Reveal.on('ready', syncChrome);
+          Reveal.on('resize', syncChrome);
+          if (typeof Reveal.isReady === 'function' && Reveal.isReady()) syncChrome();
+        } else {
+          setTimeout(attachChrome, 60);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else { init(); }
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "已复制");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "已复制");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

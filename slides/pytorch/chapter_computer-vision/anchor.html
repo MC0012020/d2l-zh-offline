@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head>
+<script src="../../libs/clipboard/clipboard.min.js"></script>
+<script src="../../libs/quarto-html/tabby.min.js"></script>
+<script src="../../libs/quarto-html/popper.min.js"></script>
+<script src="../../libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../libs/quarto-html/quarto-syntax-highlighting-da78e890a27eeff987ae7706034fb934.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <title>锚框</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../libs/revealjs/dist/theme/quarto-55571d69e5af37c5c6419cf4aff3b232.css">
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../../../_offline/katex/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="../../../_offline/katex/dist/katex.min.css">
+  <link href="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../../libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <style>.reveal .cell .sourceCode.cell-code::before { content: "代码" !important; } .reveal .cell-output::before { content: "输出" !important; }</style>
+<style>body{font-family:"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;}</style></head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section>
+<section id="锚框" class="title-slide slide level1 center">
+<h1>锚框</h1>
+
+</section>
+<section id="锚框-1" class="slide level2">
+<h2>锚框</h2>
+<p>稠密检测器不应在每个空间位置都漫无目的地从头回归任意矩形；<strong>锚框</strong>将这一问题转化为围绕结构化候选框的残差回归：</p>
+<ol type="1">
+<li>在各个空间位置（通常是映射回原图坐标的特征图网格单元）铺设锚框。</li>
+<li>对每个锚框预测<strong>类别</strong>与边界框<strong>偏移量</strong>。</li>
+<li>前向传播结束后，通过<strong>非极大值抑制</strong>剔除重叠的高置信度冗余预测框。</li>
+</ol>
+<p>这是 SSD、RetinaNet 以及 Faster R-CNN 区域提议网络的共同核心；现代无锚框（anchor-free）检测器虽省去了显式锚框，但稠密分类、定位回归与 NMS 三大思想依然一脉相承。</p>
+</section>
+<section id="坐标系与特征图" class="slide level2">
+<h2>坐标系与特征图</h2>
+<p>注意区分三种坐标系：</p>
+<ul>
+<li><strong>图像像素坐标</strong>：以像素为单位度量的框角点或中心；</li>
+<li><strong>特征图网格单元</strong>：CNN 下采样后的空间位置，每个单元对应原图上的一块感受野；</li>
+<li><strong>归一化锚框坐标</strong>：相对于图像宽 / 高或特征图步幅参数化的候选框。</li>
+</ul>
+<p>教学代码为直观起见直接在原图像素上生成锚框；实际生产级检测器通常将锚框绑定在特征图网格位置上，使每次预测对应局部感受野。</p>
+</section>
+<section id="生成锚框" class="slide level2">
+<h2>生成锚框</h2>
+<p>在每个像素中心针对 <span class="math inline">n</span> 个缩放比和 <span class="math inline">m</span> 个宽高比生成候选框——仅保留包含第一个缩放比或第一个宽高比的组合，因此每个像素生成 <span class="math inline">n + m - 1</span> 个框（而非 <span class="math inline">nm</span> 个）：</p>
+<p><span class="math display">\text{anchor width} = w s\sqrt{r}, \quad \text{anchor height} = h s / \sqrt{r}.</span></p>
+<div id="6edf3d22" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> multibox_prior(data, sizes, ratios):</span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Generate anchor boxes with different shapes centered on each pixel."""</span></span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>    in_height, in_width <span class="op">=</span> data.shape[<span class="op">-</span><span class="dv">2</span>:]</span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>    device, num_sizes, num_ratios <span class="op">=</span> data.device, <span class="bu">len</span>(sizes), <span class="bu">len</span>(ratios)</span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a>    boxes_per_pixel <span class="op">=</span> (num_sizes <span class="op">+</span> num_ratios <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="" aria-hidden="true" tabindex="-1"></a>    size_tensor <span class="op">=</span> d2l.tensor(sizes, device<span class="op">=</span>device)</span>
+<span id="cb1-7"><a href="" aria-hidden="true" tabindex="-1"></a>    ratio_tensor <span class="op">=</span> d2l.tensor(ratios, device<span class="op">=</span>device)</span>
+<span id="cb1-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Offsets are required to move the anchor to the center of a pixel. Since</span></span>
+<span id="cb1-9"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># a pixel has height=1 and width=1, we choose to offset our centers by 0.5</span></span>
+<span id="cb1-10"><a href="" aria-hidden="true" tabindex="-1"></a>    offset_h, offset_w <span class="op">=</span> <span class="fl">0.5</span>, <span class="fl">0.5</span></span>
+<span id="cb1-11"><a href="" aria-hidden="true" tabindex="-1"></a>    steps_h <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> in_height  <span class="co"># Scaled steps in y axis</span></span>
+<span id="cb1-12"><a href="" aria-hidden="true" tabindex="-1"></a>    steps_w <span class="op">=</span> <span class="fl">1.0</span> <span class="op">/</span> in_width  <span class="co"># Scaled steps in x axis</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="生成锚框中心与尺寸" class="slide level2">
+<h2>生成锚框：中心与尺寸</h2>
+<p>锚框中心位于归一化坐标系下的像素中心，宽度和高度按上式计算：</p>
+<div id="bfa5a64b" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate all center points for the anchor boxes</span></span>
+<span id="cb2-2"><a href="" aria-hidden="true" tabindex="-1"></a>    center_h <span class="op">=</span> (torch.arange(in_height, device<span class="op">=</span>device) <span class="op">+</span> offset_h) <span class="op">*</span> steps_h</span>
+<span id="cb2-3"><a href="" aria-hidden="true" tabindex="-1"></a>    center_w <span class="op">=</span> (torch.arange(in_width, device<span class="op">=</span>device) <span class="op">+</span> offset_w) <span class="op">*</span> steps_w</span>
+<span id="cb2-4"><a href="" aria-hidden="true" tabindex="-1"></a>    shift_y, shift_x <span class="op">=</span> torch.meshgrid(center_h, center_w, indexing<span class="op">=</span><span class="st">'ij'</span>)</span>
+<span id="cb2-5"><a href="" aria-hidden="true" tabindex="-1"></a>    shift_y, shift_x <span class="op">=</span> shift_y.reshape(<span class="op">-</span><span class="dv">1</span>), shift_x.reshape(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb2-6"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate `boxes_per_pixel` number of heights and widths that are later</span></span>
+<span id="cb2-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># used to create anchor box corner coordinates (xmin, xmax, ymin, ymax)</span></span>
+<span id="cb2-9"><a href="" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> torch.cat((size_tensor <span class="op">*</span> torch.sqrt(ratio_tensor[<span class="dv">0</span>]),</span>
+<span id="cb2-10"><a href="" aria-hidden="true" tabindex="-1"></a>                   sizes[<span class="dv">0</span>] <span class="op">*</span> torch.sqrt(ratio_tensor[<span class="dv">1</span>:])))<span class="op">\</span></span>
+<span id="cb2-11"><a href="" aria-hidden="true" tabindex="-1"></a>                   <span class="op">*</span> in_height <span class="op">/</span> in_width  <span class="co"># Handle rectangular inputs</span></span>
+<span id="cb2-12"><a href="" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> torch.cat((size_tensor <span class="op">/</span> torch.sqrt(ratio_tensor[<span class="dv">0</span>]),</span>
+<span id="cb2-13"><a href="" aria-hidden="true" tabindex="-1"></a>                   sizes[<span class="dv">0</span>] <span class="op">/</span> torch.sqrt(ratio_tensor[<span class="dv">1</span>:])))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="生成锚框角点坐标" class="slide level2">
+<h2>生成锚框：角点坐标</h2>
+<p>将每个中心与其对应的 <span class="math inline">n + m - 1</span> 组半宽、半高配对加减，即得四角坐标 <span class="math inline">(x_1, y_1, x_2, y_2)</span>：</p>
+<div id="632dc17d" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Divide by 2 to get half height and half width</span></span>
+<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a>    anchor_manipulations <span class="op">=</span> torch.stack((<span class="op">-</span>w, <span class="op">-</span>h, w, h)).T.repeat(</span>
+<span id="cb3-3"><a href="" aria-hidden="true" tabindex="-1"></a>                                        in_height <span class="op">*</span> in_width, <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb3-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Each center point will have `boxes_per_pixel` number of anchor boxes, so</span></span>
+<span id="cb3-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># generate a grid of all anchor box centers with `boxes_per_pixel` repeats</span></span>
+<span id="cb3-7"><a href="" aria-hidden="true" tabindex="-1"></a>    out_grid <span class="op">=</span> torch.stack([shift_x, shift_y, shift_x, shift_y],</span>
+<span id="cb3-8"><a href="" aria-hidden="true" tabindex="-1"></a>                dim<span class="op">=</span><span class="dv">1</span>).repeat_interleave(boxes_per_pixel, dim<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-9"><a href="" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> out_grid <span class="op">+</span> anchor_manipulations</span>
+<span id="cb3-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> output.unsqueeze(<span class="dv">0</span>)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="锚框张量形状" class="slide level2">
+<h2>锚框张量形状</h2>
+<p>对 <span class="math inline">h \times w</span> 特征图，锚框总数为 <span class="math inline">hw(n+m-1)</span>，存为形状 <code>(1, num_anchors, 4)</code> 的张量：</p>
+<div id="anchor-generating-multiple-anchor-boxes-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> d2l.plt.imread(<span class="st">'../img/catdog.jpg'</span>)</span>
+<span id="cb4-2"><a href="" aria-hidden="true" tabindex="-1"></a>h, w <span class="op">=</span> img.shape[:<span class="dv">2</span>]</span>
+<span id="cb4-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(h, w)</span>
+<span id="cb4-5"><a href="" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> torch.rand(size<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">3</span>, h, w))  <span class="co"># Construct input data</span></span>
+<span id="cb4-6"><a href="" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> multibox_prior(X, sizes<span class="op">=</span>[<span class="fl">0.75</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span>], ratios<span class="op">=</span>[<span class="dv">1</span>, <span class="dv">2</span>, <span class="fl">0.5</span>])</span>
+<span id="cb4-7"><a href="" aria-hidden="true" tabindex="-1"></a>Y.shape</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>561 728
+torch.Size([1, 2042040, 4])</code></pre>
+</div>
+<!-- /d2l:output -->
+<div class="fragment">
+<div id="anchor-generating-multiple-anchor-boxes-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a>boxes <span class="op">=</span> Y.reshape(h, w, <span class="dv">5</span>, <span class="dv">4</span>)</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a>boxes[<span class="dv">250</span>, <span class="dv">250</span>, <span class="dv">0</span>, :]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([0.06, 0.07, 0.63, 0.82])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="绘制边界框" class="slide level2">
+<h2>绘制边界框</h2>
+<p><code>show_bboxes</code> 在 matplotlib 坐标轴上绘制一组边界框及可选文字标签：</p>
+<div id="fc4bc644" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> show_bboxes(axes, bboxes, labels<span class="op">=</span><span class="va">None</span>, colors<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Show bounding boxes."""</span></span>
+<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> make_list(obj, default_values<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb8-5"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> obj <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb8-6"><a href="" aria-hidden="true" tabindex="-1"></a>            obj <span class="op">=</span> default_values</span>
+<span id="cb8-7"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> <span class="kw">not</span> <span class="bu">isinstance</span>(obj, (<span class="bu">list</span>, <span class="bu">tuple</span>)):</span>
+<span id="cb8-8"><a href="" aria-hidden="true" tabindex="-1"></a>            obj <span class="op">=</span> [obj]</span>
+<span id="cb8-9"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> obj</span>
+<span id="cb8-10"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> make_list(labels)</span>
+<span id="cb8-12"><a href="" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> make_list(colors, [<span class="st">'b'</span>, <span class="st">'g'</span>, <span class="st">'r'</span>, <span class="st">'m'</span>, <span class="st">'c'</span>])</span>
+<span id="cb8-13"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, bbox <span class="kw">in</span> <span class="bu">enumerate</span>(bboxes):</span>
+<span id="cb8-14"><a href="" aria-hidden="true" tabindex="-1"></a>        color <span class="op">=</span> colors[i <span class="op">%</span> <span class="bu">len</span>(colors)]</span>
+<span id="cb8-15"><a href="" aria-hidden="true" tabindex="-1"></a>        rect <span class="op">=</span> d2l.bbox_to_rect(d2l.numpy(bbox), color)</span>
+<span id="cb8-16"><a href="" aria-hidden="true" tabindex="-1"></a>        axes.add_patch(rect)</span>
+<span id="cb8-17"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> labels <span class="kw">and</span> <span class="bu">len</span>(labels) <span class="op">&gt;</span> i:</span>
+<span id="cb8-18"><a href="" aria-hidden="true" tabindex="-1"></a>            text_color <span class="op">=</span> <span class="st">'k'</span> <span class="cf">if</span> color <span class="op">==</span> <span class="st">'w'</span> <span class="cf">else</span> <span class="st">'w'</span></span>
+<span id="cb8-19"><a href="" aria-hidden="true" tabindex="-1"></a>            axes.text(rect.xy[<span class="dv">0</span>], rect.xy[<span class="dv">1</span>], labels[i],</span>
+<span id="cb8-20"><a href="" aria-hidden="true" tabindex="-1"></a>                      va<span class="op">=</span><span class="st">'center'</span>, ha<span class="op">=</span><span class="st">'center'</span>, fontsize<span class="op">=</span><span class="dv">9</span>, color<span class="op">=</span>text_color,</span>
+<span id="cb8-21"><a href="" aria-hidden="true" tabindex="-1"></a>                      bbox<span class="op">=</span><span class="bu">dict</span>(facecolor<span class="op">=</span>color, lw<span class="op">=</span><span class="dv">0</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="单个像素处的锚框" class="slide level2">
+<h2>单个像素处的锚框</h2>
+<p>可视化以单个像素为中心的 <span class="math inline">n + m - 1</span> 个不同尺度与宽高比锚框：</p>
+<div id="anchor-generating-multiple-anchor-boxes-5" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a>d2l.set_figsize()</span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a>bbox_scale <span class="op">=</span> d2l.tensor((w, h, w, h))</span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> d2l.plt.imshow(img)</span>
+<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a>show_bboxes(fig.axes, boxes[<span class="dv">250</span>, <span class="dv">250</span>, :, :] <span class="op">*</span> bbox_scale,</span>
+<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a>            [<span class="st">'s=0.75, r=1'</span>, <span class="st">'s=0.5, r=1'</span>, <span class="st">'s=0.25, r=1'</span>, <span class="st">'s=0.75, r=2'</span>,</span>
+<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a>             <span class="st">'s=0.75, r=0.5'</span>])</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_computer-vision/anchor-anchor-generating-multiple-anchor-boxes-5-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="交并比iou" class="slide level2">
+<h2>交并比（IoU）</h2>
+<p>需要一种衡量两个框相似程度的指标，以确定哪个锚框应当匹配哪个真实边界框。</p>
+<p><span class="math display">\text{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|}.</span></p>
+
+<img data-src="../../../img/iou.svg" style="width:42.0%" class="r-stretch quarto-figure-center"><p class="caption">交并比 = 相交面积 / 并集面积。</p></section>
+<section id="交并比续" class="slide level2">
+<h2>交并比（续）</h2>
+<p><code>box_iou</code> 一次性算出两组边界框之间的全部成对交并比，返回形状为 <span class="math inline">(n_1, n_2)</span> 的矩阵：</p>
+<div id="anchor-intersection-over-union-iou" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> box_iou(boxes1, boxes2):</span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Compute pairwise IoU across two lists of anchor or bounding boxes."""</span></span>
+<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a>    box_area <span class="op">=</span> <span class="kw">lambda</span> boxes: ((boxes[:, <span class="dv">2</span>] <span class="op">-</span> boxes[:, <span class="dv">0</span>]) <span class="op">*</span></span>
+<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a>                              (boxes[:, <span class="dv">3</span>] <span class="op">-</span> boxes[:, <span class="dv">1</span>]))</span>
+<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Shape of `boxes1`, `boxes2`, `areas1`, `areas2`: (no. of boxes1, 4),</span></span>
+<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># (no. of boxes2, 4), (no. of boxes1,), (no. of boxes2,)</span></span>
+<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a>    areas1 <span class="op">=</span> box_area(boxes1)</span>
+<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a>    areas2 <span class="op">=</span> box_area(boxes2)</span>
+<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Shape of `inter_upperlefts`, `inter_lowerrights`, `inters`: (no. of</span></span>
+<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># boxes1, no. of boxes2, 2)</span></span>
+<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a>    inter_upperlefts <span class="op">=</span> torch.<span class="bu">max</span>(boxes1[:, <span class="va">None</span>, :<span class="dv">2</span>], boxes2[:, :<span class="dv">2</span>])</span>
+<span id="cb10-12"><a href="" aria-hidden="true" tabindex="-1"></a>    inter_lowerrights <span class="op">=</span> torch.<span class="bu">min</span>(boxes1[:, <span class="va">None</span>, <span class="dv">2</span>:], boxes2[:, <span class="dv">2</span>:])</span>
+<span id="cb10-13"><a href="" aria-hidden="true" tabindex="-1"></a>    inters <span class="op">=</span> (inter_lowerrights <span class="op">-</span> inter_upperlefts).clamp(<span class="bu">min</span><span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb10-14"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Shape of `inter_areas` and `union_areas`: (no. of boxes1, no. of boxes2)</span></span>
+<span id="cb10-15"><a href="" aria-hidden="true" tabindex="-1"></a>    inter_areas <span class="op">=</span> inters[:, :, <span class="dv">0</span>] <span class="op">*</span> inters[:, :, <span class="dv">1</span>]</span>
+<span id="cb10-16"><a href="" aria-hidden="true" tabindex="-1"></a>    union_areas <span class="op">=</span> areas1[:, <span class="va">None</span>] <span class="op">+</span> areas2 <span class="op">-</span> inter_areas</span>
+<span id="cb10-17"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> inter_areas <span class="op">/</span> union_areas</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="将锚框匹配到真实边界框" class="slide level2">
+<h2>将锚框匹配到真实边界框</h2>
+<p>为每个锚框决定它应负责拟合哪个真实边界框（若有）：常用规则是按最大 IoU 贪心分配，并设阈值（如 0.5）筛选其余“正类”匹配：</p>
+
+<img data-src="../../../img/anchor-label.svg" style="width:58.0%" class="r-stretch quarto-figure-center"><p class="caption">按 IoU 将真实边界框分配给锚框。</p></section>
+<section id="将锚框匹配到真实边界框续" class="slide level2">
+<h2>将锚框匹配到真实边界框（续）</h2>
+<div id="anchor-assigning-ground-truth-bounding-boxes-to-anchor-boxes" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> assign_anchor_to_bbox(ground_truth, anchors, device, iou_threshold<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Assign closest ground-truth bounding boxes to anchor boxes."""</span></span>
+<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a>    num_anchors, num_gt_boxes <span class="op">=</span> anchors.shape[<span class="dv">0</span>], ground_truth.shape[<span class="dv">0</span>]</span>
+<span id="cb11-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Element x_ij in the i-th row and j-th column is the IoU of the anchor</span></span>
+<span id="cb11-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># box i and the ground-truth bounding box j</span></span>
+<span id="cb11-6"><a href="" aria-hidden="true" tabindex="-1"></a>    jaccard <span class="op">=</span> box_iou(anchors, ground_truth)</span>
+<span id="cb11-7"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Initialize the tensor to hold the assigned ground-truth bounding box for</span></span>
+<span id="cb11-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># each anchor</span></span>
+<span id="cb11-9"><a href="" aria-hidden="true" tabindex="-1"></a>    anchors_bbox_map <span class="op">=</span> torch.full((num_anchors,), <span class="op">-</span><span class="dv">1</span>, dtype<span class="op">=</span>torch.<span class="bu">long</span>,</span>
+<span id="cb11-10"><a href="" aria-hidden="true" tabindex="-1"></a>                                  device<span class="op">=</span>device)</span>
+<span id="cb11-11"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Assign ground-truth bounding boxes according to the threshold</span></span>
+<span id="cb11-12"><a href="" aria-hidden="true" tabindex="-1"></a>    max_ious, indices <span class="op">=</span> torch.<span class="bu">max</span>(jaccard, dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-13"><a href="" aria-hidden="true" tabindex="-1"></a>    anc_i <span class="op">=</span> torch.nonzero(max_ious <span class="op">&gt;=</span> iou_threshold).reshape(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb11-14"><a href="" aria-hidden="true" tabindex="-1"></a>    box_j <span class="op">=</span> indices[max_ious <span class="op">&gt;=</span> iou_threshold]</span>
+<span id="cb11-15"><a href="" aria-hidden="true" tabindex="-1"></a>    anchors_bbox_map[anc_i] <span class="op">=</span> box_j</span>
+<span id="cb11-16"><a href="" aria-hidden="true" tabindex="-1"></a>    col_discard <span class="op">=</span> torch.full((num_anchors,), <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb11-17"><a href="" aria-hidden="true" tabindex="-1"></a>    row_discard <span class="op">=</span> torch.full((num_gt_boxes,), <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb11-18"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(num_gt_boxes):</span>
+<span id="cb11-19"><a href="" aria-hidden="true" tabindex="-1"></a>        max_idx <span class="op">=</span> torch.argmax(jaccard)  <span class="co"># Find the largest IoU</span></span>
+<span id="cb11-20"><a href="" aria-hidden="true" tabindex="-1"></a>        box_idx <span class="op">=</span> (max_idx <span class="op">%</span> num_gt_boxes).<span class="bu">long</span>()</span>
+<span id="cb11-21"><a href="" aria-hidden="true" tabindex="-1"></a>        anc_idx <span class="op">=</span> torch.div(max_idx, num_gt_boxes, rounding_mode<span class="op">=</span><span class="st">'floor'</span>)</span>
+<span id="cb11-22"><a href="" aria-hidden="true" tabindex="-1"></a>        anchors_bbox_map[anc_idx] <span class="op">=</span> box_idx</span>
+<span id="cb11-23"><a href="" aria-hidden="true" tabindex="-1"></a>        jaccard[:, box_idx] <span class="op">=</span> col_discard</span>
+<span id="cb11-24"><a href="" aria-hidden="true" tabindex="-1"></a>        jaccard[anc_idx, :] <span class="op">=</span> row_discard</span>
+<span id="cb11-25"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> anchors_bbox_map</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="类别标签与偏移量" class="slide level2">
+<h2>类别标签与偏移量</h2>
+<p>匹配成功的正类锚框学习两项内容：</p>
+<ul>
+<li><strong>类别</strong> = 所匹配真实边界框的类别。</li>
+<li><strong>偏移量</strong> = 锚框与真实边界框之间的参数化残差，并按分量均值与标准差做标准化：</li>
+</ul>
+<p><span class="math display">\Big(\frac{(x_b{-}x_a)/w_a - \mu_x}{\sigma_x},\; \frac{(y_b{-}y_a)/h_a - \mu_y}{\sigma_y},\; \frac{\log(w_b/w_a) - \mu_w}{\sigma_w},\; \frac{\log(h_b/h_a) - \mu_h}{\sigma_h}\Big).</span></p>
+<p>对宽和高取对数尺度，使大框与小框在回归时的梯度同样稳定。</p>
+<div id="anchor-labeling-classes-and-offsets-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> offset_boxes(anchors, assigned_bb, eps<span class="op">=</span><span class="fl">1e-6</span>):</span>
+<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Transform for anchor box offsets."""</span></span>
+<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a>    c_anc <span class="op">=</span> d2l.box_corner_to_center(anchors)</span>
+<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a>    c_assigned_bb <span class="op">=</span> d2l.box_corner_to_center(assigned_bb)</span>
+<span id="cb12-5"><a href="" aria-hidden="true" tabindex="-1"></a>    offset_xy <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> (c_assigned_bb[:, :<span class="dv">2</span>] <span class="op">-</span> c_anc[:, :<span class="dv">2</span>]) <span class="op">/</span> c_anc[:, <span class="dv">2</span>:]</span>
+<span id="cb12-6"><a href="" aria-hidden="true" tabindex="-1"></a>    offset_wh <span class="op">=</span> <span class="dv">5</span> <span class="op">*</span> d2l.log(eps <span class="op">+</span> c_assigned_bb[:, <span class="dv">2</span>:] <span class="op">/</span> c_anc[:, <span class="dv">2</span>:])</span>
+<span id="cb12-7"><a href="" aria-hidden="true" tabindex="-1"></a>    offset <span class="op">=</span> d2l.concat([offset_xy, offset_wh], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb12-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> offset</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="标记算法实现" class="slide level2">
+<h2>标记算法实现</h2>
+<div id="anchor-labeling-classes-and-offsets-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> multibox_target(anchors, labels):</span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Label anchor boxes using ground-truth bounding boxes."""</span></span>
+<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a>    batch_size, anchors <span class="op">=</span> labels.shape[<span class="dv">0</span>], anchors.squeeze(<span class="dv">0</span>)</span>
+<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a>    batch_offset, batch_mask, batch_class_labels <span class="op">=</span> [], [], []</span>
+<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a>    device, num_anchors <span class="op">=</span> anchors.device, anchors.shape[<span class="dv">0</span>]</span>
+<span id="cb13-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(batch_size):</span>
+<span id="cb13-7"><a href="" aria-hidden="true" tabindex="-1"></a>        label <span class="op">=</span> labels[i, :, :]</span>
+<span id="cb13-8"><a href="" aria-hidden="true" tabindex="-1"></a>        anchors_bbox_map <span class="op">=</span> assign_anchor_to_bbox(</span>
+<span id="cb13-9"><a href="" aria-hidden="true" tabindex="-1"></a>            label[:, <span class="dv">1</span>:], anchors, device)</span>
+<span id="cb13-10"><a href="" aria-hidden="true" tabindex="-1"></a>        bbox_mask <span class="op">=</span> ((anchors_bbox_map <span class="op">&gt;=</span> <span class="dv">0</span>).<span class="bu">float</span>().unsqueeze(<span class="op">-</span><span class="dv">1</span>)).repeat(</span>
+<span id="cb13-11"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb13-12"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Initialize class labels and assigned bounding box coordinates with</span></span>
+<span id="cb13-13"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># zeros</span></span>
+<span id="cb13-14"><a href="" aria-hidden="true" tabindex="-1"></a>        class_labels <span class="op">=</span> torch.zeros(num_anchors, dtype<span class="op">=</span>torch.<span class="bu">long</span>,</span>
+<span id="cb13-15"><a href="" aria-hidden="true" tabindex="-1"></a>                                   device<span class="op">=</span>device)</span>
+<span id="cb13-16"><a href="" aria-hidden="true" tabindex="-1"></a>        assigned_bb <span class="op">=</span> torch.zeros((num_anchors, <span class="dv">4</span>), dtype<span class="op">=</span>torch.float32,</span>
+<span id="cb13-17"><a href="" aria-hidden="true" tabindex="-1"></a>                                  device<span class="op">=</span>device)</span>
+<span id="cb13-18"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Label classes of anchor boxes using their assigned ground-truth</span></span>
+<span id="cb13-19"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># bounding boxes. If an anchor box is not assigned any, we label its</span></span>
+<span id="cb13-20"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># class as background (the value remains zero)</span></span>
+<span id="cb13-21"><a href="" aria-hidden="true" tabindex="-1"></a>        indices_true <span class="op">=</span> torch.nonzero(anchors_bbox_map <span class="op">&gt;=</span> <span class="dv">0</span>)</span>
+<span id="cb13-22"><a href="" aria-hidden="true" tabindex="-1"></a>        bb_idx <span class="op">=</span> anchors_bbox_map[indices_true]</span>
+<span id="cb13-23"><a href="" aria-hidden="true" tabindex="-1"></a>        class_labels[indices_true] <span class="op">=</span> label[bb_idx, <span class="dv">0</span>].<span class="bu">long</span>() <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb13-24"><a href="" aria-hidden="true" tabindex="-1"></a>        assigned_bb[indices_true] <span class="op">=</span> label[bb_idx, <span class="dv">1</span>:]</span>
+<span id="cb13-25"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Offset transformation</span></span>
+<span id="cb13-26"><a href="" aria-hidden="true" tabindex="-1"></a>        offset <span class="op">=</span> offset_boxes(anchors, assigned_bb) <span class="op">*</span> bbox_mask</span>
+<span id="cb13-27"><a href="" aria-hidden="true" tabindex="-1"></a>        batch_offset.append(offset.reshape(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb13-28"><a href="" aria-hidden="true" tabindex="-1"></a>        batch_mask.append(bbox_mask.reshape(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb13-29"><a href="" aria-hidden="true" tabindex="-1"></a>        batch_class_labels.append(class_labels)</span>
+<span id="cb13-30"><a href="" aria-hidden="true" tabindex="-1"></a>    bbox_offset <span class="op">=</span> torch.stack(batch_offset)</span>
+<span id="cb13-31"><a href="" aria-hidden="true" tabindex="-1"></a>    bbox_mask <span class="op">=</span> torch.stack(batch_mask)</span>
+<span id="cb13-32"><a href="" aria-hidden="true" tabindex="-1"></a>    class_labels <span class="op">=</span> torch.stack(batch_class_labels)</span>
+<span id="cb13-33"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (bbox_offset, bbox_mask, class_labels)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="具体示例" class="slide level2">
+<h2>具体示例</h2>
+<p>手写狗与猫的真实边界框及若干待测锚框并绘图展示：</p>
+<div id="anchor-an-example-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="" aria-hidden="true" tabindex="-1"></a>ground_truth <span class="op">=</span> d2l.tensor([[<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.08</span>, <span class="fl">0.52</span>, <span class="fl">0.92</span>],</span>
+<span id="cb14-2"><a href="" aria-hidden="true" tabindex="-1"></a>                         [<span class="dv">1</span>, <span class="fl">0.55</span>, <span class="fl">0.2</span>, <span class="fl">0.9</span>, <span class="fl">0.88</span>]])</span>
+<span id="cb14-3"><a href="" aria-hidden="true" tabindex="-1"></a>anchors <span class="op">=</span> d2l.tensor([[<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>], [<span class="fl">0.15</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.4</span>],</span>
+<span id="cb14-4"><a href="" aria-hidden="true" tabindex="-1"></a>                    [<span class="fl">0.63</span>, <span class="fl">0.05</span>, <span class="fl">0.88</span>, <span class="fl">0.98</span>], [<span class="fl">0.66</span>, <span class="fl">0.45</span>, <span class="fl">0.8</span>, <span class="fl">0.8</span>],</span>
+<span id="cb14-5"><a href="" aria-hidden="true" tabindex="-1"></a>                    [<span class="fl">0.57</span>, <span class="fl">0.3</span>, <span class="fl">0.92</span>, <span class="fl">0.9</span>]])</span>
+<span id="cb14-6"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> d2l.plt.imshow(img)</span>
+<span id="cb14-8"><a href="" aria-hidden="true" tabindex="-1"></a>show_bboxes(fig.axes, ground_truth[:, <span class="dv">1</span>:] <span class="op">*</span> bbox_scale, [<span class="st">'dog'</span>, <span class="st">'cat'</span>], <span class="st">'k'</span>)</span>
+<span id="cb14-9"><a href="" aria-hidden="true" tabindex="-1"></a>show_bboxes(fig.axes, anchors <span class="op">*</span> bbox_scale, [<span class="st">'0'</span>, <span class="st">'1'</span>, <span class="st">'2'</span>, <span class="st">'3'</span>, <span class="st">'4'</span>])<span class="op">;</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_computer-vision/anchor-anchor-an-example-1-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="具体示例运行标记函数" class="slide level2">
+<h2>具体示例：运行标记函数</h2>
+<p>运行标记函数，返回偏移量、偏移量掩码与类别标签；类别 0 代表背景，各个正类标签依次顺延加 1：</p>
+<div id="anchor-an-example-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> multibox_target(anchors.unsqueeze(dim<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb15-2"><a href="" aria-hidden="true" tabindex="-1"></a>                         ground_truth.unsqueeze(dim<span class="op">=</span><span class="dv">0</span>))</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="fragment">
+<div id="anchor-an-example-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="" aria-hidden="true" tabindex="-1"></a>labels[<span class="dv">2</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([[0, 1, 2, 0, 2]])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="具体示例掩码与偏移量" class="slide level2">
+<h2>具体示例：掩码与偏移量</h2>
+<p>偏移量掩码将不应计入定位损失的锚框置零；背景锚框的偏移量均为零。</p>
+<div id="anchor-an-example-4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="" aria-hidden="true" tabindex="-1"></a>labels[<span class="dv">1</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([[0., 0., 0., 0., 1., 1., 1., 1., 1., 1., 1., 1., 0., 0., 0., 0., 1., 1.,
+         1., 1.]])</code></pre>
+</div>
+<!-- /d2l:output -->
+<div class="fragment">
+<div id="anchor-an-example-5" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a>labels[<span class="dv">0</span>]</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([[-0.00e+00, -0.00e+00, -0.00e+00, -0.00e+00,  1.40e+00,  1.00e+01,
+          2.59e+00,  7.18e+00, -1.20e+00,  2.69e-01,  1.68e+00, -1.57e+00,
+         -0.00e+00, -0.00e+00, -0.00e+00, -0.00e+00, -5.71e-01, -1.00e+00,
+          4.17e-06,  6.26e-01]])</code></pre>
+</div>
+<!-- /d2l:output -->
+</div>
+</section>
+<section id="逆变换偏移量-预测框" class="slide level2">
+<h2>逆变换：偏移量 → 预测框</h2>
+<p>推理时网络输出类别分数与偏移增量，对偏移量做逆变换即可恢复预测边界框坐标：</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-1" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> offset_inverse(anchors, offset_preds):</span>
+<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Predict bounding boxes based on anchor boxes with predicted offsets."""</span></span>
+<span id="cb22-3"><a href="" aria-hidden="true" tabindex="-1"></a>    anc <span class="op">=</span> d2l.box_corner_to_center(anchors)</span>
+<span id="cb22-4"><a href="" aria-hidden="true" tabindex="-1"></a>    pred_bbox_xy <span class="op">=</span> (offset_preds[:, :<span class="dv">2</span>] <span class="op">*</span> anc[:, <span class="dv">2</span>:] <span class="op">/</span> <span class="dv">10</span>) <span class="op">+</span> anc[:, :<span class="dv">2</span>]</span>
+<span id="cb22-5"><a href="" aria-hidden="true" tabindex="-1"></a>    pred_bbox_wh <span class="op">=</span> d2l.exp(offset_preds[:, <span class="dv">2</span>:] <span class="op">/</span> <span class="dv">5</span>) <span class="op">*</span> anc[:, <span class="dv">2</span>:]</span>
+<span id="cb22-6"><a href="" aria-hidden="true" tabindex="-1"></a>    pred_bbox <span class="op">=</span> d2l.concat((pred_bbox_xy, pred_bbox_wh), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb22-7"><a href="" aria-hidden="true" tabindex="-1"></a>    predicted_bbox <span class="op">=</span> d2l.box_center_to_corner(pred_bbox)</span>
+<span id="cb22-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> predicted_bbox</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="非极大值抑制nms" class="slide level2">
+<h2>非极大值抑制（NMS）</h2>
+<p>同一个目标会激活许多高置信度锚框；NMS 保留得分最高的一个，并抑制所有与它满足 <span class="math inline">\text{IoU} &gt; \tau</span> 的重叠框：</p>
+<ol type="1">
+<li>按置信度降序排列候选框。</li>
+<li>保留当前得分最高的框。</li>
+<li>移除其余与该框 IoU 超过 <span class="math inline">\tau</span> 的低分框。</li>
+<li>重复上述过程直至候选框处理完毕。</li>
+</ol>
+</section>
+<section id="nms-代码实现" class="slide level2">
+<h2>NMS 代码实现</h2>
+<p><code>nms</code> 按得分从高到低返回保留框的索引：</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-2" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nms(boxes, scores, iou_threshold):</span>
+<span id="cb23-2"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Sort confidence scores of predicted bounding boxes."""</span></span>
+<span id="cb23-3"><a href="" aria-hidden="true" tabindex="-1"></a>    B <span class="op">=</span> torch.argsort(scores, dim<span class="op">=-</span><span class="dv">1</span>, descending<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-4"><a href="" aria-hidden="true" tabindex="-1"></a>    keep <span class="op">=</span> []  <span class="co"># Indices of predicted bounding boxes that will be kept</span></span>
+<span id="cb23-5"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> B.numel() <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb23-6"><a href="" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> B[<span class="dv">0</span>]</span>
+<span id="cb23-7"><a href="" aria-hidden="true" tabindex="-1"></a>        keep.append(i)</span>
+<span id="cb23-8"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> B.numel() <span class="op">==</span> <span class="dv">1</span>: <span class="cf">break</span></span>
+<span id="cb23-9"><a href="" aria-hidden="true" tabindex="-1"></a>        iou <span class="op">=</span> box_iou(boxes[i, :].reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>),</span>
+<span id="cb23-10"><a href="" aria-hidden="true" tabindex="-1"></a>                      boxes[B[<span class="dv">1</span>:], :].reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>)).reshape(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb23-11"><a href="" aria-hidden="true" tabindex="-1"></a>        inds <span class="op">=</span> torch.nonzero(iou <span class="op">&lt;=</span> iou_threshold).reshape(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb23-12"><a href="" aria-hidden="true" tabindex="-1"></a>        B <span class="op">=</span> B[inds <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb23-13"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d2l.tensor(keep, device<span class="op">=</span>boxes.device)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="结合-nms-的多框检测" class="slide level2">
+<h2>结合 NMS 的多框检测</h2>
+<p><code>multibox_detection</code>：逆变换还原预测框，按类运行 NMS，并将被抑制框标记为 <span class="math inline">-1</span>：</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-3" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> multibox_detection(cls_probs, offset_preds, anchors, nms_threshold<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb24-2"><a href="" aria-hidden="true" tabindex="-1"></a>                       pos_threshold<span class="op">=</span><span class="fl">0.009999999</span>):</span>
+<span id="cb24-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Predict bounding boxes using non-maximum suppression."""</span></span>
+<span id="cb24-4"><a href="" aria-hidden="true" tabindex="-1"></a>    device, batch_size <span class="op">=</span> cls_probs.device, cls_probs.shape[<span class="dv">0</span>]</span>
+<span id="cb24-5"><a href="" aria-hidden="true" tabindex="-1"></a>    anchors <span class="op">=</span> anchors.squeeze(<span class="dv">0</span>)</span>
+<span id="cb24-6"><a href="" aria-hidden="true" tabindex="-1"></a>    num_classes, num_anchors <span class="op">=</span> cls_probs.shape[<span class="dv">1</span>], cls_probs.shape[<span class="dv">2</span>]</span>
+<span id="cb24-7"><a href="" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> []</span>
+<span id="cb24-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(batch_size):</span>
+<span id="cb24-9"><a href="" aria-hidden="true" tabindex="-1"></a>        cls_prob, offset_pred <span class="op">=</span> cls_probs[i], offset_preds[i].reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">4</span>)</span>
+<span id="cb24-10"><a href="" aria-hidden="true" tabindex="-1"></a>        conf, class_id <span class="op">=</span> torch.<span class="bu">max</span>(cls_prob[<span class="dv">1</span>:], <span class="dv">0</span>)</span>
+<span id="cb24-11"><a href="" aria-hidden="true" tabindex="-1"></a>        predicted_bb <span class="op">=</span> offset_inverse(anchors, offset_pred)</span>
+<span id="cb24-12"><a href="" aria-hidden="true" tabindex="-1"></a>        keep <span class="op">=</span> nms(predicted_bb, conf, nms_threshold)</span>
+<span id="cb24-13"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Find all non-`keep` indices and set the class to background</span></span>
+<span id="cb24-14"><a href="" aria-hidden="true" tabindex="-1"></a>        all_idx <span class="op">=</span> torch.arange(num_anchors, dtype<span class="op">=</span>torch.<span class="bu">long</span>, device<span class="op">=</span>device)</span>
+<span id="cb24-15"><a href="" aria-hidden="true" tabindex="-1"></a>        combined <span class="op">=</span> torch.cat((keep, all_idx))</span>
+<span id="cb24-16"><a href="" aria-hidden="true" tabindex="-1"></a>        uniques, counts <span class="op">=</span> combined.unique(return_counts<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb24-17"><a href="" aria-hidden="true" tabindex="-1"></a>        non_keep <span class="op">=</span> uniques[counts <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb24-18"><a href="" aria-hidden="true" tabindex="-1"></a>        all_id_sorted <span class="op">=</span> torch.cat((keep, non_keep))</span>
+<span id="cb24-19"><a href="" aria-hidden="true" tabindex="-1"></a>        class_id[non_keep] <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb24-20"><a href="" aria-hidden="true" tabindex="-1"></a>        class_id <span class="op">=</span> class_id[all_id_sorted]</span>
+<span id="cb24-21"><a href="" aria-hidden="true" tabindex="-1"></a>        conf, predicted_bb <span class="op">=</span> conf[all_id_sorted], predicted_bb[all_id_sorted]</span>
+<span id="cb24-22"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Here `pos_threshold` is a threshold for positive (non-background)</span></span>
+<span id="cb24-23"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="co"># predictions</span></span>
+<span id="cb24-24"><a href="" aria-hidden="true" tabindex="-1"></a>        below_min_idx <span class="op">=</span> (conf <span class="op">&lt;</span> pos_threshold)</span>
+<span id="cb24-25"><a href="" aria-hidden="true" tabindex="-1"></a>        class_id[below_min_idx] <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb24-26"><a href="" aria-hidden="true" tabindex="-1"></a>        conf[below_min_idx] <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> conf[below_min_idx]</span>
+<span id="cb24-27"><a href="" aria-hidden="true" tabindex="-1"></a>        pred_info <span class="op">=</span> torch.cat((class_id.unsqueeze(<span class="dv">1</span>),</span>
+<span id="cb24-28"><a href="" aria-hidden="true" tabindex="-1"></a>                               conf.unsqueeze(<span class="dv">1</span>),</span>
+<span id="cb24-29"><a href="" aria-hidden="true" tabindex="-1"></a>                               predicted_bb), dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb24-30"><a href="" aria-hidden="true" tabindex="-1"></a>        out.append(pred_info)</span>
+<span id="cb24-31"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d2l.stack(out)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="nms-示例演示" class="slide level2">
+<h2>NMS 示例演示</h2>
+<p>四个重叠预测框：落在同一目标上的低分框应当被抑制消失，而落在另一目标上的框则会保留下来：</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-4" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="" aria-hidden="true" tabindex="-1"></a>anchors <span class="op">=</span> d2l.tensor([[<span class="fl">0.1</span>, <span class="fl">0.08</span>, <span class="fl">0.52</span>, <span class="fl">0.92</span>], [<span class="fl">0.08</span>, <span class="fl">0.2</span>, <span class="fl">0.56</span>, <span class="fl">0.95</span>],</span>
+<span id="cb25-2"><a href="" aria-hidden="true" tabindex="-1"></a>                      [<span class="fl">0.15</span>, <span class="fl">0.3</span>, <span class="fl">0.62</span>, <span class="fl">0.91</span>], [<span class="fl">0.55</span>, <span class="fl">0.2</span>, <span class="fl">0.9</span>, <span class="fl">0.88</span>]])</span>
+<span id="cb25-3"><a href="" aria-hidden="true" tabindex="-1"></a>offset_preds <span class="op">=</span> d2l.tensor([<span class="dv">0</span>] <span class="op">*</span> d2l.size(anchors))</span>
+<span id="cb25-4"><a href="" aria-hidden="true" tabindex="-1"></a>cls_probs <span class="op">=</span> d2l.tensor([[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">4</span>,  <span class="co"># Predicted background likelihood </span></span>
+<span id="cb25-5"><a href="" aria-hidden="true" tabindex="-1"></a>                      [<span class="fl">0.9</span>, <span class="fl">0.8</span>, <span class="fl">0.7</span>, <span class="fl">0.1</span>],  <span class="co"># Predicted dog likelihood </span></span>
+<span id="cb25-6"><a href="" aria-hidden="true" tabindex="-1"></a>                      [<span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.9</span>]])  <span class="co"># Predicted cat likelihood</span></span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="nms-示例演示续" class="slide level2">
+<h2>NMS 示例演示（续）</h2>
+<p>NMS 之前的全部四个预测框：三个狗预测框与一个猫预测框。</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-5" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> d2l.plt.imshow(img)</span>
+<span id="cb26-2"><a href="" aria-hidden="true" tabindex="-1"></a>show_bboxes(fig.axes, anchors <span class="op">*</span> bbox_scale,</span>
+<span id="cb26-3"><a href="" aria-hidden="true" tabindex="-1"></a>            [<span class="st">'dog=0.9'</span>, <span class="st">'dog=0.8'</span>, <span class="st">'dog=0.7'</span>, <span class="st">'cat=0.9'</span>])</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_computer-vision/anchor-anchor-predicting-bounding-boxes-with-non-maximum-suppression-5-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="端到端检测输出" class="slide level2">
+<h2>端到端检测输出</h2>
+<p>每行输出格式为 <code>(class_id, confidence, x1, y1, x2, y2)</code>；类别为 <code>-1</code> 的行已被抑制或归为背景，其余各行即为检测器的最终输出框。</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-6" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="" aria-hidden="true" tabindex="-1"></a>output <span class="op">=</span> multibox_detection(cls_probs.unsqueeze(dim<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb27-2"><a href="" aria-hidden="true" tabindex="-1"></a>                            offset_preds.unsqueeze(dim<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb27-3"><a href="" aria-hidden="true" tabindex="-1"></a>                            anchors.unsqueeze(dim<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb27-4"><a href="" aria-hidden="true" tabindex="-1"></a>                            nms_threshold<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb27-5"><a href="" aria-hidden="true" tabindex="-1"></a>output</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output cell-output-stdout">
+<pre><code>tensor([[[ 0.00,  0.90,  0.10,  0.08,  0.52,  0.92],
+         [ 1.00,  0.90,  0.55,  0.20,  0.90,  0.88],
+         [-1.00,  0.80,  0.08,  0.20,  0.56,  0.95],
+         [-1.00,  0.70,  0.15,  0.30,  0.62,  0.91]]])</code></pre>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="端到端检测输出续" class="slide level2">
+<h2>端到端检测输出（续）</h2>
+<p>仅绘制保留下来的预测框，每个目标恰好只剩一个紧致边界框：</p>
+<div id="anchor-predicting-bounding-boxes-with-non-maximum-suppression-7" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> d2l.plt.imshow(img)</span>
+<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> d2l.numpy(output[<span class="dv">0</span>]):</span>
+<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> i[<span class="dv">0</span>] <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>:</span>
+<span id="cb29-4"><a href="" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb29-5"><a href="" aria-hidden="true" tabindex="-1"></a>    label <span class="op">=</span> (<span class="st">'dog='</span>, <span class="st">'cat='</span>)[<span class="bu">int</span>(i[<span class="dv">0</span>])] <span class="op">+</span> <span class="bu">str</span>(i[<span class="dv">1</span>])</span>
+<span id="cb29-6"><a href="" aria-hidden="true" tabindex="-1"></a>    show_bboxes(fig.axes, [d2l.tensor(i[<span class="dv">2</span>:]) <span class="op">*</span> bbox_scale], label)</span></code></pre></div><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<!-- d2l:output -->
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="../../img/outputs/chapter_computer-vision/anchor-anchor-predicting-bounding-boxes-with-non-maximum-suppression-7-pytorch-1.svg"></p>
+</figure>
+</div>
+</div>
+<!-- /d2l:output -->
+</section>
+<section id="小结" class="slide level2">
+<h2>小结</h2>
+<ul>
+<li>锚框 = 稠密平铺的候选矩形；网络为每个锚框预测类别与位置偏移。</li>
+<li>交并比（IoU）驱动训练阶段的真实边界框匹配。</li>
+<li>偏移量参数化（按框宽归一化的中心位移 + 宽高对数缩放）保证了回归训练的数值稳定性。</li>
+<li>推理阶段的 NMS 将冗余高分预测框裁剪合并为每个目标单一边界框。</li>
+<li>整套流水线直接支撑起下一组幻灯片的 SSD 以及 Faster R-CNN 中的区域提议网络。</li>
+</ul>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../../libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 4.5e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <!--
+      Top navigation bar injected into every slide deck via Quarto's
+      `include-after-body`. Mirrors the book's chrome:
+        - 280px white box on the left with the d2l logo
+        - blue navbar on the right with Book Chapter / Slides / Courses /
+          GitHub / Discuss links + a Fullscreen toggle button
+      Same visual treatment as `_book/index.html` and `_book/slides/index.html`.
+
+      Path math, with the deck deployed at
+      `<root>/slides/<fw>/<chapter>/<file>.html` (3 dirs deep under root):
+        ../../../index.html                → <root>/index.html        (book home)
+        ../../index.html                   → <root>/slides/index.html (slides landing)
+        ../../../static/logo-with-text.png → <root>/static/logo-with-text.png
+      The "Book Chapter" link is rewritten by JS to the corresponding book
+      chapter URL (e.g. /chapter_x/foo.html), and the logo + chapter labels
+      are kept in sync with the framework the deck belongs to.
+    -->
+    <nav class="d2l-deck-nav">
+      <div class="d2l-deck-brand">
+        <a class="d2l-deck-logo" href="../../../index.html" title="动手学深度学习 — 书籍首页">
+          <img src="../../../static/logo-with-text.png" alt="动手学深度学习">
+        </a>
+      </div>
+      <ul class="d2l-deck-nav-links">
+        <li><a href="../../../index.html">对应章节</a></li>
+        <li><a href="../../index.html">幻灯片</a></li>
+        <li><a href="https://courses.d2l.ai">课程</a></li>
+        <li><a href="https://github.com/smolix/d2l-neu" title="GitHub">GitHub</a></li>
+        <li><a href="https://discuss.d2l.ai">讨论</a></li>
+        <li>
+          <button type="button" id="d2l-nav-fullscreen" class="d2l-nav-fullscreen-btn" title="切换全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+            <svg class="icon-enter-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+            </svg>
+            <svg class="icon-exit-fs" viewbox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+            </svg>
+            <span class="d2l-fs-label">全屏</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <!-- Presenter / speaker-view toggle and Fullscreen toggle, parked in the
+         bottom-left control cluster next to reveal's menu + chalkboard icons. -->
+    <button id="d2l-deck-presenter" class="d2l-presenter-btn" title="在新窗口打开演讲者视图（快捷键：S）" aria-label="演讲者视图">
+      <!-- Inline SVG (Quarto's revealjs doesn't load the bootstrap-icons font):
+           a presentation screen with a speaker figure. -->
+      <svg viewbox="0 0 16 16" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="1.1" y="1.7" width="13.8" height="9.2" rx="1.2"></rect>
+        <path d="M5.6 13.4h4.8M8 10.9v2.5"></path>
+        <circle cx="8" cy="5" r="1.35" fill="currentColor" stroke="none"></circle>
+        <path d="M5.5 8.7a2.5 2.5 0 0 1 5 0z" fill="currentColor" stroke="none"></path>
+      </svg>
+    </button>
+    <button id="d2l-deck-fullscreen" class="d2l-fullscreen-btn" title="切换移动设备 / iPad / 投影仪全屏显示（快捷键：F）" aria-label="切换全屏显示" aria-pressed="false">
+      <svg class="icon-enter-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"></path>
+      </svg>
+      <svg class="icon-exit-fs" viewbox="0 0 16 16" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5.5 2v3.5H2M14 5.5h-3.5V2M10.5 14v-3.5H14M2 10.5h3.5V14"></path>
+      </svg>
+    </button>
+    <script>
+    // (1) Rewrite the "Book Chapter" link to the corresponding book HTML
+    //     (e.g. /slides/pytorch/chapter_x/foo.html → /chapter_x/foo.html).
+    //     The logo link stays pointing at book home.
+    // (2) Wire the "Presenter" button to the reveal-notes plugin's open() API.
+    // (3) Wire the "Fullscreen" buttons (#d2l-deck-fullscreen and #d2l-nav-fullscreen)
+    //     to toggle both native browser fullscreen (Desktop, iPad Safari, Android)
+    //     AND a CSS viewport-fullscreen class (`body.d2l-deck-fullscreen`) that hides
+    //     the top navbar and maximizes the slide canvas (also works on iPhone iOS
+    //     Safari and inside iframe embeds where native requestFullscreen is unavailable).
+    (function() {
+      function isNativeFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement ||
+                  document.mozFullScreenElement || document.msFullscreenElement);
+      }
+
+      function isFullscreenActive() {
+        return isNativeFullscreen() || document.body.classList.contains('d2l-deck-fullscreen');
+      }
+
+      function updateFullscreenUI(active) {
+        document.body.classList.toggle('d2l-deck-fullscreen', !!active);
+        var btns = [
+          document.getElementById('d2l-deck-fullscreen'),
+          document.getElementById('d2l-nav-fullscreen')
+        ];
+        for (var k = 0; k < btns.length; k++) {
+          if (btns[k]) {
+            btns[k].setAttribute('aria-pressed', active ? 'true' : 'false');
+            btns[k].setAttribute('title', active
+              ? '退出全屏显示 (Esc)'
+              : '切换全屏显示（快捷键：F）');
+          }
+        }
+        syncChrome();
+        if (window.Reveal && typeof Reveal.layout === 'function') {
+          setTimeout(function() { Reveal.layout(); }, 30);
+        }
+      }
+
+      function toggleFullscreen(ev) {
+        if (ev) ev.preventDefault();
+        var currentlyActive = isFullscreenActive();
+        if (!currentlyActive) {
+          updateFullscreenUI(true);
+          var root = document.documentElement;
+          var req = root.requestFullscreen || root.webkitRequestFullscreen ||
+                    root.mozRequestFullScreen || root.msRequestFullscreen;
+          if (typeof req === 'function') {
+            try {
+              var p = req.call(root);
+              if (p && typeof p.catch === 'function') {
+                p.catch(function() { /* CSS fullscreen fallback remains active */ });
+              }
+            } catch (e) { /* CSS fullscreen fallback remains active */ }
+          }
+        } else {
+          updateFullscreenUI(false);
+          if (isNativeFullscreen()) {
+            var exit = document.exitFullscreen || document.webkitExitFullscreen ||
+                       document.mozCancelFullScreen || document.msExitFullscreen;
+            if (typeof exit === 'function') {
+              try {
+                var p2 = exit.call(document);
+                if (p2 && typeof p2.catch === 'function') p2.catch(function() {});
+              } catch (e) {}
+            }
+          }
+        }
+      }
+
+      function init() {
+        var parts = window.location.pathname.split('/');
+        var i = parts.lastIndexOf('slides');
+        if (i >= 0 && i + 3 < parts.length) {
+          var prefix = parts.slice(0, i).join('/') + '/';
+          var framework = parts[i + 1];
+          var chapter = parts[i + 2];
+          var file = parts[i + 3];
+          var chapterUrl = prefix + chapter + '/' + file +
+                           '?framework=' + encodeURIComponent(framework);
+          var first = document.querySelector('.d2l-deck-nav-links a');
+          if (first) first.setAttribute('href', chapterUrl);
+        }
+        var presenter = document.getElementById('d2l-deck-presenter');
+        if (presenter) {
+          presenter.addEventListener('click', function(ev) {
+            ev.preventDefault();
+            try {
+              var notes = window.Reveal && Reveal.getPlugin &&
+                          Reveal.getPlugin('notes');
+              if (notes && typeof notes.open === 'function') {
+                notes.open();
+                return;
+              }
+            } catch (e) { /* fall through to keyboard fallback */ }
+            var ev2 = new KeyboardEvent('keydown',
+                { key: 'S', code: 'KeyS', keyCode: 83, which: 83,
+                  bubbles: true, cancelable: true });
+            document.dispatchEvent(ev2);
+          });
+        }
+
+        var fsBtn = document.getElementById('d2l-deck-fullscreen');
+        if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+        var navFsBtn = document.getElementById('d2l-nav-fullscreen');
+        if (navFsBtn) navFsBtn.addEventListener('click', toggleFullscreen);
+
+        // Keep UI synchronized when the user exits native fullscreen via Esc or F
+        var onNativeFsChange = function() {
+          updateFullscreenUI(isNativeFullscreen());
+        };
+        document.addEventListener('fullscreenchange', onNativeFsChange);
+        document.addEventListener('webkitfullscreenchange', onNativeFsChange);
+
+        // Also allow Esc to exit CSS-only fullscreen on mobile/iframe
+        document.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Escape' && document.body.classList.contains('d2l-deck-fullscreen') && !isNativeFullscreen()) {
+            updateFullscreenUI(false);
+          }
+        });
+
+        attachChrome();
+      }
+
+      // (4) Scale the fixed navbar by the SAME factor reveal scales the slides,
+      //     so the whole deck resizes as one unit (otherwise the px-sized navbar
+      //     stays huge while the content shrinks). Anchored top-left; width is
+      //     pre-divided by the scale so it still spans the viewport after scaling.
+      function syncChrome() {
+        if (!window.Reveal || typeof Reveal.getScale !== 'function') return;
+        var s = Reveal.getScale() || 1;
+        var nav = document.querySelector('.d2l-deck-nav');
+        if (nav) {
+          nav.style.transformOrigin = 'top left';
+          nav.style.right = 'auto';
+          nav.style.width = (100 / s) + 'vw';
+          nav.style.transform = 'scale(' + s + ')';
+        }
+      }
+      function attachChrome() {
+        if (window.Reveal && typeof Reveal.on === 'function') {
+          Reveal.on('ready', syncChrome);
+          Reveal.on('resize', syncChrome);
+          if (typeof Reveal.isReady === 'function' && Reveal.isReady()) syncChrome();
+        } else {
+          setTimeout(attachChrome, 60);
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else { init(); }
+    })();
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "已复制");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "已复制");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
